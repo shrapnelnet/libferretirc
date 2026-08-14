@@ -17,7 +17,7 @@ class MessageWriter(socket: Socket, scope: CoroutineScope) : MessageIO(socket, s
         send = socket.openWriteChannel()
 
         for (msg in outgoingMessages) {
-            logger.debug { msg.toWireIntermediate() }
+            logger.debug { "Sending: ${msg.toWireIntermediate()}" }
             send.writeFully(msg.toWire())
             send.flush()
         }

@@ -90,4 +90,10 @@ class IrcClientTest {
         assertEquals("+o", mode.pMask, "Received unexpected mask in MODE")
         logger.info { "Received MODE with mask ${mode.pMask}" }
     }
+
+    @Test
+    fun listChannels() = runBlocking {
+        client.queueMessage(Message.List())
+        delay(1.seconds)
+    }
 }

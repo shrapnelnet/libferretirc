@@ -20,7 +20,7 @@ class MessageParser(val incoming: Channel<String>) {
 
             class NamedCommand(val name: String, val parameters: List<String>) : Command {
                 override fun toServerMessage(): ServerMessage {
-                    logger.debug { "Attempting to parse ${name.toUpperCasePreservingASCIIRules()}, with params $parameters" }
+                    logger.debug { "Parsing ${name.toUpperCasePreservingASCIIRules()}, with params $parameters" }
 
                     return when (name.toUpperCasePreservingASCIIRules()) {
                         // PONG :PREFIX COMMAND HOSTNAME :TOKEN
@@ -105,7 +105,6 @@ class MessageParser(val incoming: Channel<String>) {
 
     suspend fun start() {
         for (msg in incoming) {
-//            logger.debug { msg }
             incomingParsedMessages.send(build(msg))
         }
     }

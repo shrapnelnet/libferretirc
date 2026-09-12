@@ -1,3 +1,7 @@
 package com.shr4pnel.ferretirc.irc.util
 
-class Helpers
+class Helpers {
+    companion object LoggingConfig {
+        var enableLogging = true
+    }
+}

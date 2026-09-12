@@ -6,7 +6,7 @@
     <import class="ch.qos.logback.core.ConsoleAppender"/>
     <appender name="STDOUT" class="ConsoleAppender">
         <encoder class="PatternLayoutEncoder">
-            <pattern>%d{mm:ss.SSS} [%-5level] %logger{36}: %msg%n</pattern>
+            <pattern>%d{ISO8601} [%5level] %.36logger %msg%n</pattern>
         </encoder>
     </appender>
     <root level="debug">

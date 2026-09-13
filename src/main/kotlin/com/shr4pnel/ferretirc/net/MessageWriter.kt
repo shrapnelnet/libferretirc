@@ -16,13 +16,14 @@ class MessageWriter(socket: Socket, scope: CoroutineScope) : MessageIO(socket, s
     private lateinit var send: ByteWriteChannel
     private val logger = if (Helpers.enableLogging) KotlinLogging.logger {} else KotlinLogging.logger(NOPLogger.NOP_LOGGER)
 
-    override fun start() = scope.launch {
-        send = socket.openWriteChannel()
+    override fun start() =
+        scope.launch {
+            send = socket.openWriteChannel()
 
-        for (msg in outgoingMessages) {
-            logger.debug { "Sending: ${msg.toWireIntermediate()}" }
-            send.writeFully(msg.toWire())
-            send.flush()
+            for (msg in outgoingMessages) {
+                logger.debug { "Sending: ${msg.toWireIntermediate()}" }
+                send.writeFully(msg.toWire())
+                send.flush()
+            }
         }
-    }
 }

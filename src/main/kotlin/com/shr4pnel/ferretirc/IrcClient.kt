@@ -2,8 +2,8 @@ package com.shr4pnel.ferretirc
 
 import com.shr4pnel.ferretirc.irc.Server
 import com.shr4pnel.ferretirc.irc.util.Helpers
-import com.shr4pnel.ferretirc.net.messages.ClientMessage
 import com.shr4pnel.ferretirc.net.Connection
+import com.shr4pnel.ferretirc.net.messages.ClientMessage
 import com.shr4pnel.ferretirc.net.messages.ServerMessage
 import io.github.oshai.kotlinlogging.KotlinLoggingConfiguration
 import kotlinx.coroutines.CoroutineScope
@@ -64,15 +64,23 @@ class IrcClient(hostname: String, port: Int, enableLogging: Boolean = true) {
     suspend inline fun <reified T : ServerMessage> waitForNext(noinline predicate: (T) -> Boolean = { true }): T =
         connection.reader.waitForNext(T::class, predicate)
 
-    suspend fun register(nick: String, realName: String? = null, password: String? = null) {
-        val messages = buildList {
-            if (!password.isNullOrEmpty()) add(ClientMessage.Pass(password))
-            add(ClientMessage.Cap.LS())
-            add(ClientMessage.Nick(nick))
-            if (!realName.isNullOrEmpty()) add(ClientMessage.User(nick, realName))
-            else add(ClientMessage.User(nick, nick))
-            add(ClientMessage.Cap.END())
-        }
+    suspend fun register(
+        nick: String,
+        realName: String? = null,
+        password: String? = null,
+    ) {
+        val messages =
+            buildList {
+                if (!password.isNullOrEmpty()) add(ClientMessage.Pass(password))
+                add(ClientMessage.Cap.LS())
+                add(ClientMessage.Nick(nick))
+                if (!realName.isNullOrEmpty()) {
+                    add(ClientMessage.User(nick, realName))
+                } else {
+                    add(ClientMessage.User(nick, nick))
+                }
+                add(ClientMessage.Cap.END())
+            }
         queueMessages(*messages.toTypedArray())
     }
 }

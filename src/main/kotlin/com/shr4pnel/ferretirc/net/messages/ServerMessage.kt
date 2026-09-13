@@ -1,8 +1,5 @@
 package com.shr4pnel.ferretirc.net.messages
 
-import java.lang.annotation.ElementType
-import java.lang.annotation.Inherited
-
 /**
  * Representation of responses from the IRC server
  */

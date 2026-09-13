@@ -1,7 +1,7 @@
 package com.shr4pnel.ferretirc.net
 
-import com.shr4pnel.ferretirc.util.Helpers
 import com.shr4pnel.ferretirc.net.messages.MessageIO
+import com.shr4pnel.ferretirc.util.Helpers
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.github.oshai.kotlinlogging.slf4j.logger
 import io.ktor.network.sockets.Socket

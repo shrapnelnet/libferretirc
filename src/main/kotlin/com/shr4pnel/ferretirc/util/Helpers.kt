@@ -1,4 +1,4 @@
-package com.shr4pnel.ferretirc.irc.util
+package com.shr4pnel.ferretirc.util
 
 class Helpers {
     companion object LoggingConfig {

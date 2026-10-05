@@ -25,6 +25,6 @@ class Connection(
         writer = MessageWriter(socket, scope, enableLogging)
         reader.start()
         writer.start()
-        return Server(reader.sharedMessageBuffer, writer.outgoingMessages, enableLogging)
+        return Server(reader.sharedMessageBuffer, writer.outgoingMessages, scope, enableLogging)
     }
 }

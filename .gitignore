@@ -47,3 +47,4 @@ bin/
 src/test/resources/logs/*.log
 !src/test/resources/logs/.gitkeep
 .idea
+todo.md

@@ -8,3 +8,5 @@ ktlint_standard_multiline-loop = disabled
 ktlint_function_signature_body_expression_wrapping = default
 ktlint_standard_property-naming = disabled
 ktlint_standard_function-signature = disabled
+ktlint_standard_class-signature = disabled
+ktlint_standard_multiline-if-else = disabled

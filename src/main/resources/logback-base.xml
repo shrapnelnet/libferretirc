@@ -1,11 +1,11 @@
 <included>
     <import class="ch.qos.logback.classic.encoder.PatternLayoutEncoder"/>
     <import class="ch.qos.logback.core.ConsoleAppender"/>
+    <import class="ch.qos.logback.classic.filter.ThresholdFilter"/>
     <import class="ch.qos.logback.core.FileAppender"/>
     <import class="com.shr4pnel.ferretirc.util.HighlightingCompositeConverterExt"/>
     <import class="com.shr4pnel.ferretirc.util.ThreadConverter"/>
     <import class="com.shr4pnel.ferretirc.util.BoldWhiteCompositeConverterExt"/>
-    <import class="ch.qos.logback.classic.filter.ThresholdFilter"/>
     <!-- https://logback.qos.ch/manual/layouts.html#formatModifiers -->
     <conversionRule conversionWord="highlightext" class="HighlightingCompositeConverterExt" />
     <conversionRule conversionWord="boldwhiteext" class="BoldWhiteCompositeConverterExt" />
@@ -15,7 +15,7 @@
             <level>${STDOUT_LEVEL:-debug}</level>
         </filter>
         <encoder class="PatternLayoutEncoder">
-            <pattern>%d{HH:mm:ss.SSS} %highlightext(%level) %-13.13threadconvert(%t) %-36.36logger %boldwhiteext(%msg) %n</pattern>
+            <pattern>%d{ss.SSS} %highlightext(%level) %green(%-13.13threadconvert(%t)) %magenta(%-36.36logger) %boldwhiteext(%msg) %n</pattern>
         </encoder>
     </appender>
     <appender name="FILE" class="FileAppender">
@@ -23,7 +23,7 @@
         <immediateFlush>true</immediateFlush>
         <append>false</append>
         <encoder class="PatternLayoutEncoder">
-            <pattern>%d{HH:mm:ss.SSS} [%.16t/%-5level] %logger %msg%n</pattern>
+            <pattern>%d{HH:mm:ss.SSS} %-20.20([%threadconvert(%t)/%level]) %logger %msg%n</pattern>
         </encoder>
     </appender>
 </included>

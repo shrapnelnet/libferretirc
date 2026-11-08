@@ -52,7 +52,7 @@ class IrcClientTest {
         fun shutdown() =
             runBlocking {
                 logger.info { "Closing server." }
-                client.queueMessage(Message.Die())
+                client.quit("")
                 client.waitForNext<ServerMessage.Notice>()
                 processes.forEach { it.destroy() }
             }

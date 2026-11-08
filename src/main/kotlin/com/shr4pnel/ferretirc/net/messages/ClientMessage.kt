@@ -115,4 +115,21 @@ sealed class ClientMessage(val strName: String) {
         override val trailing: String
             get() = token
     }
+
+    class Quit(val reason: String) : ClientMessage("QUIT") {
+        override val trailing: String
+            get() = reason
+    }
+
+    class Part(channels: kotlin.collections.List<String>) : ClientMessage("PART") {
+        val strChannels = listOf(channels.joinToString(","))
+
+        override val params: kotlin.collections.List<String>
+            get() = strChannels
+    }
+
+    class Stats(val query: Char) : ClientMessage("STATS") {
+        override val params: kotlin.collections.List<String>
+            get() = listOf(query.toString())
+    }
 }

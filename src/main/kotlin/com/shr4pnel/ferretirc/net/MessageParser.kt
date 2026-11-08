@@ -61,6 +61,7 @@ class MessageParser(val incoming: Channel<String>, enableLogging: Boolean = fals
                         "CAP" -> Cap(getTrailingParameterString())
                         "PING" -> Ping(getTrailingParameterString())
                         "ERROR" -> Error(getTrailingParameterString())
+                        "PART" -> Part(getNonTrailingParameters())
                         else -> UNIMPLEMENTED("$command ${getTrailingParameterString()}")
                     }
             }
@@ -82,6 +83,7 @@ class MessageParser(val incoming: Channel<String>, enableLogging: Boolean = fals
                     TOPICWHOTIME(333),
                     NAMREPLY(353),
                     ENDOFNAMES(366),
+                    YOUREOPER(381),
                     NONE(0xbeef), ;
 
                     companion object {
@@ -112,6 +114,7 @@ class MessageParser(val incoming: Channel<String>, enableLogging: Boolean = fals
                         RPL.TOPICWHOTIME -> UNIMPLEMENTED(parameters.toString())
                         RPL.NAMREPLY -> UNIMPLEMENTED(parameters.toString())
                         RPL.ENDOFNAMES -> RPL_ENDOFNAMES
+                        RPL.YOUREOPER -> RPL_YOUREOPER
                         RPL.NONE -> UNIMPLEMENTED(parameters.toString())
                     }
             }

@@ -15,9 +15,9 @@ class Connection(
 ) {
     private val selectorManager = SelectorManager(Dispatchers.IO)
     private val socketBuilder = aSocket(selectorManager).tcp()
-    lateinit var socket: Socket
-    lateinit var reader: MessageReader
-    lateinit var writer: MessageWriter
+    lateinit var socket: Socket private set
+    lateinit var reader: MessageReader private set
+    lateinit var writer: MessageWriter private set
 
     suspend fun connect(): Server {
         socket = socketBuilder.connect(hostname, port)

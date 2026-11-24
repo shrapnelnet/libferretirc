@@ -47,7 +47,7 @@ class IrcClient(
         connection.writer.outgoingMessages.send(message)
     }
 
-    suspend fun join(channel: IRCChannel) = queueMessage(ClientMessage.Join(channel))
+    suspend fun join(channel: String) = queueMessage(ClientMessage.Join(channel))
     suspend fun quit(reason: String) = queueMessage(ClientMessage.Quit(reason))
     suspend fun part(channels: List<String>) = queueMessage(ClientMessage.Part(channels))
     suspend fun part(channel: String) = queueMessage(ClientMessage.Part(listOf(channel)))

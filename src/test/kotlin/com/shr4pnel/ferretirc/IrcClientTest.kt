@@ -42,9 +42,9 @@ class IrcClientTest {
                 client.register("shr4p", "Tyler Fullname", "password")
                 guestUser.connect()
                 guestUser.register("guest", "guest", "pass")
-                val default = client.server.fetchChannels().first()
-                client.join(default)
-                guestUser.join(default)
+                val default = client.fetchChannels().first()
+                client.join(default.chanName)
+                guestUser.join(default.chanName)
             }
 
         @JvmStatic

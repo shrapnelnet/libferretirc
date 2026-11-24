@@ -92,9 +92,9 @@ sealed class ClientMessage(val strName: String) {
 
     class List : ClientMessage("LIST")
 
-    class Join(val channel: IRCChannel) : ClientMessage("JOIN") {
+    class Join(val channel: String) : ClientMessage("JOIN") {
         override val params: kotlin.collections.List<String>
-            get() = listOf(channel.chanName)
+            get() = listOf(channel)
     }
 
     // TODO RPL_ISUPPORT REQUIREMENTS IN FUN EG LINELEN STATUSMSG - ALSO ADD FUCKING STUPID STATUSMSG & SUPPORT FOR MASKS. FUCK ME

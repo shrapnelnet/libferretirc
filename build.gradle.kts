@@ -7,7 +7,7 @@ plugins {
 
 group = "com.shr4pnel"
 version = "0.1.1"
-val ktorVersion = "3.5.2"
+val ktorVersion = "3.6.1"
 
 repositories {
     mavenCentral()
@@ -21,7 +21,7 @@ dependencies {
     implementation("io.ktor:ktor-network:$ktorVersion")
     implementation("io.ktor:ktor-network-tls:$ktorVersion")
     implementation("io.github.oshai:kotlin-logging-jvm:8.0.4")
-    implementation("ch.qos.logback:logback-classic:1.6.3")
+    implementation("ch.qos.logback:logback-classic:1.6.6")
     testImplementation("org.jline:jansi-core:4.4.3")
 }
 

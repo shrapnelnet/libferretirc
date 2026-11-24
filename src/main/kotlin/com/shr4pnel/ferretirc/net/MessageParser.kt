@@ -31,15 +31,15 @@ class MessageParser(val incoming: Channel<String>, enableLogging: Boolean = fals
                     .joinToString(" ")
                     .removePrefix(":")
 
+            fun getTrailingParameters() = getTrailingParameterString().split(" ")
+
             fun getNonTrailingParameterString(startIndex: Int = 0) =
                 parameters
                     .subList(startIndex, getTrailingParameterIndex())
                     .joinToString(" ")
                     .removePrefix(":")
 
-            fun getNonTrailingParameters() =
-                getNonTrailingParameterString()
-                    .split(" ")
+            fun getNonTrailingParameters() = getNonTrailingParameterString().split(" ")
 
             class NamedCommand(override val command: String, override val parameters: List<String>) : Command(command, parameters) {
                 override fun toServerMessage() =

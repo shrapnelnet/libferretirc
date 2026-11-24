@@ -130,4 +130,14 @@ sealed class ClientMessage(val strName: String) {
         override val params: kotlin.collections.List<String>
             get() = listOf(query.toString())
     }
+
+    class Topic(val channel: String, val topic: String? = null) : ClientMessage("TOPIC") {
+        override val params: kotlin.collections.List<String>
+            get() = listOf(channel)
+
+        override val trailing: String?
+            get() = topic
+    }
+
+    object LUsers : ClientMessage("LUSERS")
 }

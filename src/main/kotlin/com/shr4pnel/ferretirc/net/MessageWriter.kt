@@ -18,8 +18,6 @@ class MessageWriter(val send: ByteWriteChannel, val scope: CoroutineScope, enabl
 
     fun start() =
         scope.launch {
-            send = socket.openWriteChannel(true)
-
             for (msg in outgoingMessages) {
                 logger.debug { "[C->S]: Sending ${msg.toWireIntermediate()}" }
                 send.writeFully(msg.toWire())

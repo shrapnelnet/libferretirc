@@ -228,7 +228,7 @@ class MessageParser(val incoming: Channel<String>, enableLogging: Boolean = fals
     suspend fun start() {
         val builder = MessageBuilder()
         for (msg in incoming) {
-            logger.trace { "Receiving: $msg" }
+            logger.debug { "Receiving: $msg" }
             val parsed = builder.build(msg)
             if (parsed is UNIMPLEMENTED) {
                 logger.warn { "[S->C]: Left unparsed: $msg" }

@@ -3,11 +3,14 @@ plugins {
     id("org.jlleitschuh.gradle.ktlint") version "12.3.0"
     id("dev.detekt") version "2.0.0-alpha.6"
     id("org.jetbrains.dokka") version "2.2.0"
+    id("com.vanniktech.maven.publish") version "0.37.0"
+    signing
 }
 
 group = "com.shr4pnel"
+val artifactid = "libferretirc"
 version = "0.1.1"
-val ktorVersion = "3.5.2"
+val ktorVersion = "3.6.1"
 
 repositories {
     mavenCentral()
@@ -19,7 +22,8 @@ dependencies {
     implementation("io.ktor:ktor-client-core:$ktorVersion")
     implementation("io.ktor:ktor-client-cio:$ktorVersion")
     implementation("io.ktor:ktor-network:$ktorVersion")
-    implementation("io.ktor:ktor-network-tls:$ktorVersion")
+    implementation("io.ktor:ktor-network-tls:${ktorVersion}")
+    implementation("io.ktor:ktor-client-logging-jvm:${ktorVersion}")
     implementation("io.github.oshai:kotlin-logging-jvm:8.0.4")
     implementation("ch.qos.logback:logback-classic:1.6.3")
     testImplementation("org.jline:jansi-core:4.4.3")
@@ -31,6 +35,41 @@ kotlin {
 
 tasks.test {
     useJUnitPlatform()
+    testLogging.showStandardStreams = true
     val logDir = layout.projectDirectory.dir("src/test/resources/logs").toString()
     systemProperty("TEST_LOG_DIR", logDir)
+}
+
+mavenPublishing {
+    coordinates(group as String, artifactid, version as String)
+    pom {
+        name = "libferretirc"
+        description = "An asynchronous IRC client library implementation written in Kotlin"
+        inceptionYear = "2026"
+        url = "https://git.shr4pnel.com/observer/ferretirc-client"
+        licenses {
+            license {
+                name = "GNU General Public License (GPL) version 3.0"
+                url = "https://www.gnu.org/licenses/gpl-3.0.txt"
+                distribution = "https://www.gnu.org/licenses/gpl-3.0.txt"
+            }
+        }
+        developers {
+            developer {
+                id = "shr4pnel"
+                name = "Tyler"
+                url = "https://git.shr4pnel.com/observer/"
+                email = "admin@shr4pnel.com"
+            }
+        }
+        scm {
+            url = "https://git.shr4pnel.com/observer/ferretirc-client"
+            connection = "scm:git:git://git.shr4pnel.com/observer/ferretirc-client"
+            developerConnection = "scm:git:ssh://tyler@git.shr4pnel.com/observer/ferretirc-client.git"
+        }
+    }
+}
+
+signing {
+    useGpgCmd()
 }

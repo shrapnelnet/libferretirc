@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "com.shr4pnel"
-version = "0.1.1"
+version = "0.1.2"
 val ktorVersion = "3.6.1"
 
 repositories {

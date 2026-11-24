@@ -67,6 +67,36 @@ class MessageParser(val incoming: Channel<String>, enableLogging: Boolean = fals
             }
 
             class NumericCommand(override val command: String, override val parameters: List<String>) : Command(command, parameters) {
+                private val rplLocalUserRegex = Regex("\\d+")
+
+                fun getLocalUserCurr(): Int {
+                    val trailing = getTrailingParameterString()
+                    val curr = rplLocalUserRegex
+                        .findAll(trailing)
+                        .first()
+                        .value
+                        .toIntOrNull()
+
+                    if (curr == null)
+                        return -1
+                    return curr
+                }
+
+                fun getLocalUserMax(): Int {
+                    val trailing = getTrailingParameterString()
+                    val curr = rplLocalUserRegex
+                        .findAll(trailing)
+                        .last()
+                        .value
+                        .toIntOrNull()
+
+                    if (curr == null)
+                        return -1
+                    return curr
+                }
+
+//                fun parseISupport(): List<>
+
                 private enum class RPL(val underlying: Int) {
                     WELCOME(1),
                     YOURHOST(2),

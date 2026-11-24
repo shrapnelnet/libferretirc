@@ -31,15 +31,15 @@ class MessageParser(val incoming: Channel<String>, enableLogging: Boolean = fals
                     .joinToString(" ")
                     .removePrefix(":")
 
+            fun getTrailingParameters() = getTrailingParameterString().split(" ")
+
             fun getNonTrailingParameterString(startIndex: Int = 0) =
                 parameters
                     .subList(startIndex, getTrailingParameterIndex())
                     .joinToString(" ")
                     .removePrefix(":")
 
-            fun getNonTrailingParameters() =
-                getNonTrailingParameterString()
-                    .split(" ")
+            fun getNonTrailingParameters() = getNonTrailingParameterString().split(" ")
 
             class NamedCommand(override val command: String, override val parameters: List<String>) : Command(command, parameters) {
                 override fun toServerMessage() =
@@ -67,6 +67,36 @@ class MessageParser(val incoming: Channel<String>, enableLogging: Boolean = fals
             }
 
             class NumericCommand(override val command: String, override val parameters: List<String>) : Command(command, parameters) {
+                private val rplLocalUserRegex = Regex("\\d+")
+
+                fun getLocalUserCurr(): Int {
+                    val trailing = getTrailingParameterString()
+                    val curr = rplLocalUserRegex
+                        .findAll(trailing)
+                        .first()
+                        .value
+                        .toIntOrNull()
+
+                    if (curr == null)
+                        return -1
+                    return curr
+                }
+
+                fun getLocalUserMax(): Int {
+                    val trailing = getTrailingParameterString()
+                    val curr = rplLocalUserRegex
+                        .findAll(trailing)
+                        .last()
+                        .value
+                        .toIntOrNull()
+
+                    if (curr == null)
+                        return -1
+                    return curr
+                }
+
+//                fun parseISupport(): List<>
+
                 private enum class RPL(val underlying: Int) {
                     WELCOME(1),
                     YOURHOST(2),
@@ -76,13 +106,32 @@ class MessageParser(val incoming: Channel<String>, enableLogging: Boolean = fals
                     BOUNCE(10),
                     STATSCOMMANDS(212),
                     ENDOFSTATS(219),
+                    UMODEIS(221),
+                    STATSUPTIME(242),
+                    STATSCONN(250),
+                    LUSERCLIENT(251),
+                    LUSEROP(252),
+                    LUSERUNKNOWN(253),
+                    LUSERCHANNELS(254),
+                    LUSERME(255),
+                    ADMINME(256),
+                    ADMINLOC1(257),
+                    ADMINLOC2(258),
+                    ADMINEMAIL(259),
+                    TRYAGAIN(263),
+                    LOCALUSERS(265),
+                    GLOBALUSERS(266),
                     LISTSTART(321),
                     LIST(322),
                     LISTEND(323),
+                    NOTOPIC(331),
                     TOPIC(332),
                     TOPICWHOTIME(333),
                     NAMREPLY(353),
                     ENDOFNAMES(366),
+                    MOTD(372),
+                    MOTDSTART(375),
+                    ENDOFMOTD(376),
                     YOUREOPER(381),
                     NONE(0xbeef), ;
 
@@ -109,11 +158,30 @@ class MessageParser(val incoming: Channel<String>, enableLogging: Boolean = fals
                         )
                         RPL.LISTEND -> RPL_LISTEND
                         RPL.STATSCOMMANDS -> UNIMPLEMENTED(parameters.toString())
-                        RPL.ENDOFSTATS -> UNIMPLEMENTED(parameters.toString())
+                        RPL.ENDOFSTATS -> RPL_ENDOFSTATS(parameters.toString())
+                        RPL.UMODEIS -> RPL_UMODEIS(getNonTrailingParameterString())
+                        RPL.STATSUPTIME -> RPL_STATSUPTIME(parameters.toString())
+                        RPL.STATSCONN -> RPL_STATSCONN(parameters.toString())
+                        RPL.LUSERCLIENT -> RPL_LUSERCLIENT(parameters.toString()) // todo: :There are <u> users and <i> invisible on <s> servers: use as params
+                        RPL.LUSEROP -> RPL_LUSEROP(parameters.toString())
+                        RPL.LUSERUNKNOWN -> RPL_LUSERUNKNOWN(parameters.toString())
+                        RPL.LUSERCHANNELS -> RPL_LUSERCHANNELS(parameters.toString())
+                        RPL.LUSERME -> RPL_LUSERME(parameters.toString())
+                        RPL.ADMINME -> RPL_ADMINME(parameters.toString())
+                        RPL.ADMINLOC1 -> RPL_ADMINLOC1(getTrailingParameterString())
+                        RPL.ADMINLOC2 -> RPL_ADMINLOC2(getTrailingParameterString())
+                        RPL.ADMINEMAIL -> RPL_ADMINEMAIL(getTrailingParameterString())
+                        RPL.TRYAGAIN -> RPL_TRYAGAIN(parameters.first(), getTrailingParameterString())
+                        RPL.LOCALUSERS -> RPL_LOCALUSERS(getLocalUserCurr(), getLocalUserMax())
+                        RPL.GLOBALUSERS -> RPL_GLOBALUSERS(parameters.toString())
+                        RPL.NOTOPIC -> RPL_NOTOPIC(parameters.toString())
                         RPL.TOPIC -> RPL_TOPIC(getTrailingParameterString())
-                        RPL.TOPICWHOTIME -> UNIMPLEMENTED(parameters.toString())
-                        RPL.NAMREPLY -> UNIMPLEMENTED(parameters.toString())
+                        RPL.TOPICWHOTIME -> RPL_TOPICWHOTIME(parameters.toString())
+                        RPL.NAMREPLY -> RPL_NAMREPLY(parameters.toString())
                         RPL.ENDOFNAMES -> RPL_ENDOFNAMES
+                        RPL.MOTD -> RPL_MOTD(getTrailingParameterString().removePrefix("- "))
+                        RPL.MOTDSTART -> RPL_MOTDSTART
+                        RPL.ENDOFMOTD -> RPL_ENDOFMOTD
                         RPL.YOUREOPER -> RPL_YOUREOPER
                         RPL.NONE -> UNIMPLEMENTED(parameters.toString())
                     }

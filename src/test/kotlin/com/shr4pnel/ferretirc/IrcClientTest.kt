@@ -42,9 +42,9 @@ class IrcClientTest {
                 client.register("shr4p", "Tyler Fullname", "password")
                 guestUser.connect()
                 guestUser.register("guest", "guest", "pass")
-                val default = client.server.fetchChannels().first()
-                client.join(default)
-                guestUser.join(default)
+                val default = client.fetchChannels().first()
+                client.join(default.chanName)
+                guestUser.join(default.chanName)
             }
 
         @JvmStatic
@@ -97,10 +97,9 @@ class IrcClientTest {
         }
 
     @Test
-    fun manyMessagesLand() =
+    fun manyMessagesPreserveOrder() =
         runBlocking {
-            val channels = client.server.channels.value
-            val channel = channels.first()
+            val channel = client.fetchChannels().first()
             val max = 100
 
             val messages = mutableListOf<Message.PrivMsg>()
@@ -116,4 +115,19 @@ class IrcClientTest {
             }
             for (i in 0..<max) assertEquals(messages[i].message, receivedMessages[i].message)
         }
+
+    @Test
+    fun topicIsCorrect() = runBlocking {
+        val channel = client.fetchChannels().first()
+        val res = client.waitForNextMessageAfterAction<ServerMessage.Numeric.RPL_TOPIC> {
+            client.topic(channel)
+        }
+        assertEquals("Awesome bloody channel topic", res.topic)
+    }
+
+    @Test
+    fun lUsersParseTest() = runBlocking {
+        val res = client.queueMessageAndWaitForNext<ServerMessage.Numeric.RPL_LOCALUSERS>(Message.LUsers)
+        assertEquals(2, res.connClients)
+    }
 }

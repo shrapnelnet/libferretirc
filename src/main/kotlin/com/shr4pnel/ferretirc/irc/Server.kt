@@ -90,6 +90,9 @@ class Server(
         return sortedChannels
     }
 
+    /**
+     * Listen for essential server messages that require a response
+     */
     private fun listen() = scope.launch {
         msgBuffer.collect { msg ->
             when (msg) {
@@ -148,7 +151,7 @@ class Server(
                     .first(predicate)
             }
         } catch (e: TimeoutCancellationException) {
-            logger.error {"Timed out while waiting to receive ${kClass.simpleName} message"}
+            logger.error { "Timed out while waiting to receive ${kClass.simpleName} message" }
             throw e
         }
     }

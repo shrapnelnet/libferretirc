@@ -47,10 +47,15 @@ class IrcClient(
         server.outgoingMessages.send(message)
     }
 
-    suspend fun join(channel: IRCChannel) = queueMessage(ClientMessage.Join(channel))
+    suspend fun join(channel: String) = queueMessage(ClientMessage.Join(channel))
     suspend fun quit(reason: String) = queueMessage(ClientMessage.Quit(reason))
     suspend fun part(channels: List<String>) = queueMessage(ClientMessage.Part(channels))
     suspend fun part(channel: String) = queueMessage(ClientMessage.Part(listOf(channel)))
+    suspend fun topic(channel: String) = queueMessage(ClientMessage.Topic(channel))
+    suspend fun topic(channel: IRCChannel) = topic(channel.chanName)
+    suspend fun lusers() = queueMessage(ClientMessage.LUsers)
+
+    suspend fun fetchChannels() = server.fetchChannels()
 
     /**
      * Send a message to the IRC server writer

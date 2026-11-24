@@ -11,12 +11,10 @@ sealed class ClientMessage(val strName: String) {
     protected open val params = emptyList<String>()
     protected open val trailing: String? = null
 
-    fun toWireIntermediate(): String {
-        return buildString {
-            append(strName)
-            params.forEach { append(" $it") }
-            trailing?.let { append(" :$it") }
-        }
+    fun toWireIntermediate(): String = buildString {
+        append(strName)
+        params.forEach { append(" $it") }
+        trailing?.let { append(" :$it") }
     }
 
     override fun toString() = "$strName[params=$params trailing=:$trailing]"
@@ -94,9 +92,9 @@ sealed class ClientMessage(val strName: String) {
 
     class List : ClientMessage("LIST")
 
-    class Join(val channel: IRCChannel) : ClientMessage("JOIN") {
+    class Join(val channel: String) : ClientMessage("JOIN") {
         override val params: kotlin.collections.List<String>
-            get() = listOf(channel.chanName)
+            get() = listOf(channel)
     }
 
     // TODO RPL_ISUPPORT REQUIREMENTS IN FUN EG LINELEN STATUSMSG - ALSO ADD FUCKING STUPID STATUSMSG & SUPPORT FOR MASKS. FUCK ME
@@ -132,4 +130,14 @@ sealed class ClientMessage(val strName: String) {
         override val params: kotlin.collections.List<String>
             get() = listOf(query.toString())
     }
+
+    class Topic(val channel: String, val topic: String? = null) : ClientMessage("TOPIC") {
+        override val params: kotlin.collections.List<String>
+            get() = listOf(channel)
+
+        override val trailing: String?
+            get() = topic
+    }
+
+    object LUsers : ClientMessage("LUSERS")
 }

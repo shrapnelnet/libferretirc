@@ -67,7 +67,7 @@ abstract class ForegroundBackgroundCompositeConverter<E : ILoggingEvent> : Foreg
 }
 
 /**
- * Converter class extension for control over backgrounds and foregrounds<
+ * Converter class extension for control over backgrounds and foregrounds
  *
  * Overrides methods of ForegroundBackgroundCompositeConverter to specify the bg/fg colours depending on severity
  *

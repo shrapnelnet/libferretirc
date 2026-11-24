@@ -31,8 +31,8 @@ class IRCErrTest {
                     )
                 client.connect()
                 client.register("shr4p", "Tyler Fullname", "password")
-                val default = client.server.fetchChannels().first()
-                client.join(default)
+                val default = client.fetchChannels().first()
+                client.join(default.chanName)
             }
     }
 }

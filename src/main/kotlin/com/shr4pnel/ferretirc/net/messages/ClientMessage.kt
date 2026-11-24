@@ -11,12 +11,10 @@ sealed class ClientMessage(val strName: String) {
     protected open val params = emptyList<String>()
     protected open val trailing: String? = null
 
-    fun toWireIntermediate(): String {
-        return buildString {
-            append(strName)
-            params.forEach { append(" $it") }
-            trailing?.let { append(" :$it") }
-        }
+    fun toWireIntermediate(): String = buildString {
+        append(strName)
+        params.forEach { append(" $it") }
+        trailing?.let { append(" :$it") }
     }
 
     override fun toString() = "$strName[params=$params trailing=:$trailing]"

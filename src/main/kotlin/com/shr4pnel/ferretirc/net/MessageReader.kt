@@ -3,8 +3,6 @@ package com.shr4pnel.ferretirc.net
 import com.shr4pnel.ferretirc.net.messages.ServerMessage
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.github.oshai.kotlinlogging.slf4j.logger
-import io.ktor.network.sockets.Socket
-import io.ktor.network.sockets.openReadChannel
 import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.readLineStrict
 import kotlinx.coroutines.CoroutineScope
@@ -14,8 +12,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import org.slf4j.helpers.NOPLogger
 
-class MessageReader(val socket: Socket, val scope: CoroutineScope, enableLogging: Boolean = false) {
-    private lateinit var receive: ByteReadChannel
+class MessageReader(val receiveChannel: ByteReadChannel, val scope: CoroutineScope, enableLogging: Boolean = false) {
     val incomingMessages = Channel<String>(Channel.BUFFERED)
     private val messageBuffer = MutableSharedFlow<ServerMessage>(0, 64)
     val sharedMessageBuffer = messageBuffer.asSharedFlow()
@@ -34,9 +31,8 @@ class MessageReader(val socket: Socket, val scope: CoroutineScope, enableLogging
 
     fun start() {
         scope.launch {
-            receive = socket.openReadChannel()
             while (true) {
-                val line = receive.readLineStrict() ?: break // >:( no LineEnding option for just CRLF? charlatans...
+                val line = receiveChannel.readLineStrict() ?: break // >:( no LineEnding option for just CRLF? charlatans...
                 incomingMessages.send(line) // send raw messages to parser
             }
         }

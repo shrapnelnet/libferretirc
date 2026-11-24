@@ -1,9 +1,12 @@
 package com.shr4pnel.ferretirc.net
 
 import com.shr4pnel.ferretirc.irc.Server
+import com.shr4pnel.ferretirc.net.messages.ClientMessage
 import io.ktor.network.selector.SelectorManager
 import io.ktor.network.sockets.Socket
 import io.ktor.network.sockets.aSocket
+import io.ktor.network.sockets.openReadChannel
+import io.ktor.network.sockets.openWriteChannel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 
@@ -15,14 +18,11 @@ class Connection(
 ) {
     private val selectorManager = SelectorManager(Dispatchers.IO)
     private val socketBuilder = aSocket(selectorManager).tcp()
-    lateinit var socket: Socket private set
-    lateinit var reader: MessageReader private set
-    lateinit var writer: MessageWriter private set
 
     suspend fun connect(): Server {
-        socket = socketBuilder.connect(hostname, port)
-        reader = MessageReader(socket, scope, enableLogging)
-        writer = MessageWriter(socket, scope, enableLogging)
+        val socket = socketBuilder.connect(hostname, port)
+        val reader = MessageReader(socket.openReadChannel(), scope, enableLogging)
+        val writer = MessageWriter(socket.openWriteChannel(), scope, enableLogging)
         reader.start()
         writer.start()
         return Server(reader.sharedMessageBuffer, writer.outgoingMessages, scope, enableLogging)

@@ -12,15 +12,12 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import org.slf4j.helpers.NOPLogger
 
-class MessageWriter(val socket: Socket, val scope: CoroutineScope, enableLogging: Boolean = false) {
-    private lateinit var send: ByteWriteChannel
+class MessageWriter(val send: ByteWriteChannel, val scope: CoroutineScope, enableLogging: Boolean = false) {
     private val logger = if (enableLogging) KotlinLogging.logger {} else KotlinLogging.logger(NOPLogger.NOP_LOGGER)
     val outgoingMessages = Channel<ClientMessage>(Channel.BUFFERED)
 
     fun start() =
         scope.launch {
-            send = socket.openWriteChannel()
-
             for (msg in outgoingMessages) {
                 logger.debug { "[C->S]: Sending ${msg.toWireIntermediate()}" }
                 send.writeFully(msg.toWire())

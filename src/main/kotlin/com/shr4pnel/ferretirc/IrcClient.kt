@@ -44,7 +44,7 @@ class IrcClient(
      * @param message The client message to send to the server
      */
     suspend fun queueMessage(message: ClientMessage) {
-        connection.writer.outgoingMessages.send(message)
+        server.outgoingMessages.send(message)
     }
 
     suspend fun join(channel: IRCChannel) = queueMessage(ClientMessage.Join(channel))
@@ -59,7 +59,7 @@ class IrcClient(
      */
     suspend fun queueMessages(vararg messages: ClientMessage) {
         messages.forEach {
-            connection.writer.outgoingMessages.send(it)
+            server.outgoingMessages.send(it)
         }
     }
 

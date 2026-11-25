@@ -41,7 +41,8 @@ class MessageParser(val incoming: Channel<String>, enableLogging: Boolean = fals
 
             fun getNonTrailingParameters() = getNonTrailingParameterString().split(" ")
 
-            class NamedCommand(override val command: String, override val parameters: List<String>) : Command(command, parameters) {
+            class NamedCommand(override val command: String, override val parameters: List<String>) :
+                Command(command, parameters) {
                 override fun toServerMessage() =
                     when (command.uppercase()) {
                         "PONG" -> Pong(getTrailingParameterString().removePrefix(":"))
@@ -49,16 +50,28 @@ class MessageParser(val incoming: Channel<String>, enableLogging: Boolean = fals
                             parameters.first(), // TODO MODE, CHANMODE, LOCALMODE
                             parameters.last().removePrefix(":"),
                         )
+
                         "NOTICE" -> Notice(
                             getNonTrailingParameters(),
                             getTrailingParameterString(),
                         )
+
                         "PRIVMSG" -> PrivMsg(
                             getNonTrailingParameters(),
                             getTrailingParameterString(),
                         )
+
                         "JOIN" -> Join(getTrailingParameterString())
-                        "CAP" -> Cap(getTrailingParameterString())
+                        "CAP" -> {
+                            when (val subcommand = getNonTrailingParameters().last()) {
+                                "LS" -> Cap.LS(getTrailingParameters())
+                                "ACK" -> Cap.ACK(getTrailingParameters())
+                                else -> throw IllegalArgumentException(
+                                    "Couldn't parse CAP * $subcommand: Unrecognised subcommand $subcommand",
+                                )
+                            }
+                        }
+
                         "PING" -> Ping(getTrailingParameterString())
                         "ERROR" -> Error(getTrailingParameterString())
                         "PART" -> Part(getNonTrailingParameters())
@@ -228,7 +241,7 @@ class MessageParser(val incoming: Channel<String>, enableLogging: Boolean = fals
     suspend fun start() {
         val builder = MessageBuilder()
         for (msg in incoming) {
-            logger.debug { "Receiving: $msg" }
+            logger.trace { "Receiving: $msg" }
             val parsed = builder.build(msg)
             if (parsed is UNIMPLEMENTED) {
                 logger.warn { "[S->C]: Left unparsed: $msg" }

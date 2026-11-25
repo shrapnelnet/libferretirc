@@ -140,4 +140,6 @@ sealed class ClientMessage(val strName: String) {
     }
 
     object LUsers : ClientMessage("LUSERS")
+
+    object Version : ClientMessage("VERSION")
 }

@@ -79,7 +79,8 @@ class MessageParser(val incoming: Channel<String>, enableLogging: Boolean = fals
                     }
             }
 
-            class NumericCommand(override val command: String, override val parameters: List<String>) : Command(command, parameters) {
+            class NumericCommand(override val command: String, override val parameters: List<String>) :
+                Command(command, parameters) {
                 private val rplLocalUserRegex = Regex("\\d+")
 
                 fun getLocalUserCurr(): Int {
@@ -140,6 +141,7 @@ class MessageParser(val incoming: Channel<String>, enableLogging: Boolean = fals
                     NOTOPIC(331),
                     TOPIC(332),
                     TOPICWHOTIME(333),
+                    VERSION(351),
                     NAMREPLY(353),
                     ENDOFNAMES(366),
                     MOTD(372),
@@ -160,7 +162,7 @@ class MessageParser(val incoming: Channel<String>, enableLogging: Boolean = fals
                         RPL.WELCOME -> RPL_WELCOME(getTrailingParameterString())
                         RPL.YOURHOST -> RPL_YOURHOST(getTrailingParameterString())
                         RPL.CREATED -> RPL_CREATED(getTrailingParameterString())
-                        RPL.MYINFO -> RPL_MYINFO(getTrailingParameterString())
+                        RPL.MYINFO -> RPL_MYINFO(parameters.toString())
                         RPL.BOUNCE -> UNIMPLEMENTED(parameters.toString())
                         RPL.ISUPPORT -> RPL_ISUPPORT(getNonTrailingParameterString(1).split(" "))
                         RPL.LISTSTART -> RPL_LISTSTART
@@ -169,6 +171,7 @@ class MessageParser(val incoming: Channel<String>, enableLogging: Boolean = fals
                             parameters[2].toInt(),
                             getTrailingParameterString(),
                         )
+
                         RPL.LISTEND -> RPL_LISTEND
                         RPL.STATSCOMMANDS -> UNIMPLEMENTED(parameters.toString())
                         RPL.ENDOFSTATS -> RPL_ENDOFSTATS(parameters.toString())
@@ -190,6 +193,7 @@ class MessageParser(val incoming: Channel<String>, enableLogging: Boolean = fals
                         RPL.NOTOPIC -> RPL_NOTOPIC(parameters.toString())
                         RPL.TOPIC -> RPL_TOPIC(getTrailingParameterString())
                         RPL.TOPICWHOTIME -> RPL_TOPICWHOTIME(parameters.toString())
+                        RPL.VERSION -> RPL_VERSION(parameters.toString())
                         RPL.NAMREPLY -> RPL_NAMREPLY(parameters.toString())
                         RPL.ENDOFNAMES -> RPL_ENDOFNAMES
                         RPL.MOTD -> RPL_MOTD(getTrailingParameterString().removePrefix("- "))

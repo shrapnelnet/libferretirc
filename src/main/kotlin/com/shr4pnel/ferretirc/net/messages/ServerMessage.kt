@@ -4,7 +4,10 @@ package com.shr4pnel.ferretirc.net.messages
  * Representation of responses from the IRC server
  */
 sealed class ServerMessage {
-    data class Cap(val capabilities: String) : ServerMessage()
+    sealed class Cap : ServerMessage() {
+        data class LS(val capabilities: List<String>) : Cap()
+        data class ACK(val capabilities: List<String>) : Cap()
+    }
     data class Pong(val token: String? = null) : ServerMessage()
     data class Mode(val operatorName: String, val pMask: String) : ServerMessage()
     data class PrivMsg(val targets: List<String>, val message: String) : ServerMessage()
@@ -46,6 +49,7 @@ sealed class ServerMessage {
         data class RPL_NOTOPIC(val message: String) : Numeric(331)
         data class RPL_TOPIC(val topic: String) : Numeric(332)
         data class RPL_TOPICWHOTIME(val message: String) : Numeric(333)
+        data class RPL_VERSION(val message: String) : Numeric(351)
         data class RPL_NAMREPLY(val message: String) : Numeric(353)
         data object RPL_ENDOFNAMES : Numeric(366)
         data class RPL_MOTD(val motdLine: String) : Numeric(372)

@@ -44,6 +44,9 @@ class IrcClient(
      * @param message The client message to send to the server
      */
     suspend fun queueMessage(message: ClientMessage) {
+        if (!::server.isInitialized) {
+            throw IllegalStateException("Attempt to call queueMessage() without a connection established to an IRC server")
+        }
         server.outgoingMessages.send(message)
     }
 
@@ -54,6 +57,7 @@ class IrcClient(
     suspend fun topic(channel: String) = queueMessage(ClientMessage.Topic(channel))
     suspend fun topic(channel: IRCChannel) = topic(channel.chanName)
     suspend fun lusers() = queueMessage(ClientMessage.LUsers)
+    suspend fun version() = queueMessage(ClientMessage.Version)
 
     suspend fun fetchChannels() = server.fetchChannels()
 
@@ -112,14 +116,21 @@ class IrcClient(
         realName: String? = null,
         password: String? = null,
     ) {
-        user.nick = nick // TODO TEMP USER ASSIGNMENT
+        val nick2 = "${nick}_"
+        val nick3 = "${nick}__"
+        val nick4 = "${nick}___"
         val messages =
             buildList {
-                if (!password.isNullOrEmpty()) add(ClientMessage.Pass(password))
+                if (!password.isNullOrEmpty())
+                    add(ClientMessage.Pass(password))
+
                 add(ClientMessage.Cap.LS())
                 add(ClientMessage.Nick(nick))
-                if (!realName.isNullOrEmpty()) add(ClientMessage.User(nick, realName))
-                else add(ClientMessage.User(nick, nick))
+
+                if (!realName.isNullOrEmpty())
+                    add(ClientMessage.User(nick, realName))
+                else
+                    add(ClientMessage.User(nick, nick))
                 add(ClientMessage.Cap.END())
             }.toTypedArray()
 

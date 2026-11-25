@@ -23,8 +23,8 @@ dependencies {
     implementation("io.ktor:ktor-client-core:$ktorVersion")
     implementation("io.ktor:ktor-client-cio:$ktorVersion")
     implementation("io.ktor:ktor-network:$ktorVersion")
-    implementation("io.ktor:ktor-network-tls:${ktorVersion}")
-    implementation("io.ktor:ktor-client-logging-jvm:${ktorVersion}")
+    implementation("io.ktor:ktor-network-tls:$ktorVersion")
+    implementation("io.ktor:ktor-client-logging-jvm:$ktorVersion")
     implementation("io.github.oshai:kotlin-logging-jvm:8.0.4")
     implementation("ch.qos.logback:logback-classic:1.6.6")
     testImplementation("org.jline:jansi-core:4.4.3")
@@ -39,6 +39,12 @@ tasks.test {
     testLogging.showStandardStreams = true
     val logDir = layout.projectDirectory.dir("src/test/resources/logs").toString()
     systemProperty("TEST_LOG_DIR", logDir)
+    environment(
+        "FERRETIRC_INSPIRCD_MODULES",
+        layout.projectDirectory
+            .dir("src/test/resources/")
+            .asFile.absolutePath,
+    )
 }
 
 mavenPublishing {

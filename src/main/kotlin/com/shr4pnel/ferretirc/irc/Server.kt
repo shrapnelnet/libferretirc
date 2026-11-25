@@ -1,5 +1,7 @@
 package com.shr4pnel.ferretirc.irc
 
+import com.shr4pnel.ferretirc.irc.v3.Capabilities
+import com.shr4pnel.ferretirc.irc.v3.CapabilityNegotiator
 import com.shr4pnel.ferretirc.net.messages.ClientMessage
 import com.shr4pnel.ferretirc.net.messages.ServerMessage
 import com.shr4pnel.ferretirc.net.messages.ServerMessage.Numeric
@@ -36,6 +38,8 @@ class Server(
 
     private val _features = MutableStateFlow<List<ISupportFeature>>(emptyList())
     val features: StateFlow<List<ISupportFeature>> = _features.asStateFlow()
+
+    val capabilities = mutableListOf<Capabilities>()
 
     /** Backing field for channels storing the current state of visible channels */
     private val _channels = MutableStateFlow<List<IRCChannel>>(emptyList())
@@ -80,7 +84,7 @@ class Server(
         logger.debug { "Fetching IRC channels" }
         val buffer = mutableListOf<IRCChannel>()
         msgBuffer
-            .onSubscription { outgoingMessages.send(ClientMessage.List()) }
+            .onSubscription { outgoingMessages.send(ClientMessage.List) }
             .filterIsInstance<Numeric>()
             .takeWhile { it !is Numeric.RPL_LISTEND }
             .filterIsInstance<Numeric.RPL_LIST>()
@@ -105,6 +109,11 @@ class Server(
                     val pong = ClientMessage.Pong(msg.token)
                     logger.debug { "[C->S]: Responding to server $msg with $pong" }
                     scope.launch { outgoingMessages.send(pong) }
+                }
+                is ServerMessage.Cap.LS -> {
+                    logger.info { "[C] Received capabilities: ${msg.capabilities}" }
+                    val serializedCapabilities = CapabilityNegotiator.getSupportedCapabilities(msg)
+                    capabilities.addAll(serializedCapabilities)
                 }
                 else -> {}
             }

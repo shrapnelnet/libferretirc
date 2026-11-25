@@ -11,7 +11,7 @@ import java.lang.ProcessBuilder
 import kotlin.test.assertEquals
 import com.shr4pnel.ferretirc.net.messages.ClientMessage as Message
 
-class IrcClientTest {
+class NgircdTests {
     private val logger = KotlinLogging.logger {}
 
     companion object {

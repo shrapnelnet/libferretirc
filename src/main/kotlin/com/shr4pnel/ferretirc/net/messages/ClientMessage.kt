@@ -88,9 +88,9 @@ sealed class ClientMessage(val strName: String) {
             get() = listOf(name, password)
     }
 
-    class Die : ClientMessage("DIE")
+    object Die : ClientMessage("DIE")
 
-    class List : ClientMessage("LIST")
+    object List : ClientMessage("LIST")
 
     class Join(val channel: String) : ClientMessage("JOIN") {
         override val params: kotlin.collections.List<String>

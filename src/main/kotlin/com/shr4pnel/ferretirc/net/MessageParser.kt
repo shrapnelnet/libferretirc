@@ -79,10 +79,8 @@ class MessageParser(val incoming: Channel<String>, enableLogging: Boolean = fals
                     }
             }
 
-            class NumericCommand(override val command: String, override val parameters: List<String>) :
-                Command(command, parameters) {
+            class NumericCommand(override val command: String, override val parameters: List<String>) : Command(command, parameters) {
                 private val rplLocalUserRegex = Regex("\\d+")
-
                 fun getLocalUserCurr(): Int {
                     val trailing = getTrailingParameterString()
                     val curr = rplLocalUserRegex
@@ -242,6 +240,9 @@ class MessageParser(val incoming: Channel<String>, enableLogging: Boolean = fals
         fun build(command: String) = build(command.split(" "))
     }
 
+    /**
+     * Begins parsing and serialization of messages coming from the server
+     */
     suspend fun start() {
         val builder = MessageBuilder()
         for (msg in incoming) {
@@ -249,8 +250,12 @@ class MessageParser(val incoming: Channel<String>, enableLogging: Boolean = fals
             val parsed = builder.build(msg)
             if (parsed is UNIMPLEMENTED) {
                 logger.warn { "[S->C]: Left unparsed: $msg" }
+                continue
             } else {
-                logger.debug { "[S->C]: Got $parsed" }
+                if (parsed is Numeric)
+                    logger.debug { "[S->C]: Got ${"%03d".format(parsed.number)} $parsed" }
+                else
+                    logger.debug { "[S->C]: Got $parsed" }
             }
             incomingParsedMessages.send(parsed)
         }

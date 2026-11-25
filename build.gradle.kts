@@ -8,10 +8,9 @@ plugins {
 }
 
 group = "com.shr4pnel"
-version = "0.1.2"
+version = "0.1.3"
 val ktorVersion = "3.6.1"
 val artifactid = "libferretirc"
-version = "0.1.1"
 
 repositories {
     mavenCentral()

@@ -47,6 +47,22 @@ tasks.test {
     )
 }
 
+publishing {
+    repositories {
+        maven {
+            name = "gitea"
+            url = uri("https://git.shr4pnel.com/api/packages/observer/maven")
+            credentials(HttpHeaderCredentials::class) {
+                name = "Authorization"
+                value = "token ${providers.gradleProperty("giteaAuthHeaderValue").get()}"
+            }
+            authentication {
+                create<HttpHeaderAuthentication>("httpheaderauth")
+            }
+        }
+    }
+}
+
 mavenPublishing {
     coordinates(group as String, artifactid, version as String)
     pom {

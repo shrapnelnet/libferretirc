@@ -3,14 +3,20 @@ package com.shr4pnel.ferretirc
 import com.shr4pnel.ferretirc.net.messages.ClientMessage
 import com.shr4pnel.ferretirc.net.messages.ServerMessage
 import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Isolated
 import java.io.File
+import java.io.IOException
+import java.net.Socket
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * InspIRCd has better support for IRCv3 than ngIRCd
@@ -20,11 +26,11 @@ class InspIRCdTests {
     private val logger = KotlinLogging.logger {}
 
     companion object {
-        val client = IrcClient("localhost", 6657, enableLogging = true)
-        val guestUser = IrcClient("localhost", 6657)
         private val logger = KotlinLogging.logger {}
         private val stripANSIPattern = Regex("\u001B\\[[0-?]*[ -/]*[@-~]")
         lateinit var inspircd: Process
+        lateinit var client: IrcClient
+        lateinit var guestUser: IrcClient
 
         @JvmStatic
         @BeforeAll
@@ -40,17 +46,33 @@ class InspIRCdTests {
                 inspircdSetup.environment()["FERRETIRC_INSPIRCD_MODULES"] = inspircdModulesPath
                 inspircdSetup.environment()["FERRETIRC_INSPIRCD_MOTD"] = inspircdMOTDPath
                 inspircd = inspircdSetup
+                    .redirectErrorStream(true)
                     .redirectOutput(logFile)
                     .start()
 
-                client.connect()
+                awaitInspircd(inspircd)
+                client = IrcClient.connect("localhost", 6657, true)
+                guestUser = IrcClient.connect("localhost", 6657)
                 client.register("shr4p", "Tyler Fullname", "password")
                 val default = client.fetchChannels().first()
                 client.join(default.chanName)
-                guestUser.connect()
                 guestUser.register("guest", "Guest", "password")
                 guestUser.join(default.chanName)
             }
+
+        private suspend fun awaitInspircd(process: Process) {
+            withTimeout(2.seconds) {
+                while (true) {
+                    check(process.isAlive) { "Inspircd quit unexpectedly early with exit value ${process.exitValue()}" }
+                    try {
+                        Socket("localhost", 6657)
+                        break
+                    } catch (_: IOException) {
+                        delay(50.milliseconds)
+                    }
+                }
+            }
+        }
 
         @JvmStatic
         @AfterAll

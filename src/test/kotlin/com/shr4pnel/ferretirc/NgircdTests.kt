@@ -2,13 +2,19 @@ package com.shr4pnel.ferretirc
 
 import com.shr4pnel.ferretirc.net.messages.ServerMessage
 import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import java.io.File
+import java.io.IOException
 import java.lang.ProcessBuilder
+import java.net.Socket
 import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import com.shr4pnel.ferretirc.net.messages.ClientMessage as Message
 
 class NgircdTests {
@@ -16,9 +22,9 @@ class NgircdTests {
 
     companion object {
         lateinit var processes: MutableList<Process>
-        val client = IrcClient("localhost", 6667, enableLogging = true)
         private val logger = KotlinLogging.logger {}
-        val guestUser = IrcClient("localhost", 6667)
+        lateinit var client: IrcClient
+        lateinit var guestUser: IrcClient
 
         @JvmStatic
         @BeforeAll
@@ -38,22 +44,38 @@ class NgircdTests {
                             ProcessBuilder("ts", "-s", "%H:%M:%.S").redirectOutput(logFile),
                         ),
                     )
-                client.connect()
+                Runtime.getRuntime().addShutdownHook(Thread {
+                    processes.forEach { it.destroy() }
+                })
+                awaitNgircd(processes.first())
+                client = IrcClient.connect("localhost", 6667, enableLogging = true)
+                guestUser = IrcClient.connect("localhost", 6667)
                 client.register("shr4p", "Tyler Fullname", "password")
-                guestUser.connect()
                 guestUser.register("guest", "guest", "pass")
                 val default = client.fetchChannels().first()
                 client.join(default.chanName)
                 guestUser.join(default.chanName)
             }
 
+        private suspend fun awaitNgircd(process: Process) {
+            withTimeout(2.seconds) {
+                while (true) {
+                    check(process.isAlive) { "Ngircd quit unexpectedly early with exit value ${process.exitValue()}" }
+                    try {
+                        Socket("localhost", 6667)
+                        break
+                    } catch (_: IOException) {
+                        delay(50.milliseconds)
+                    }
+                }
+            }
+        }
+
         @JvmStatic
         @AfterAll
         fun shutdown() =
             runBlocking {
                 logger.info { "Closing server." }
-                client.quit("")
-                client.waitForNext<ServerMessage.Notice>()
                 processes.forEach { it.destroy() }
             }
     }

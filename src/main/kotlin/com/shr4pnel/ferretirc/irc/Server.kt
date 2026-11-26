@@ -2,11 +2,16 @@ package com.shr4pnel.ferretirc.irc
 
 import com.shr4pnel.ferretirc.irc.v3.Capabilities
 import com.shr4pnel.ferretirc.irc.v3.CapabilityNegotiator
+import com.shr4pnel.ferretirc.net.MessageReader
+import com.shr4pnel.ferretirc.net.MessageWriter
 import com.shr4pnel.ferretirc.net.messages.ClientMessage
 import com.shr4pnel.ferretirc.net.messages.ServerMessage
 import com.shr4pnel.ferretirc.net.messages.ServerMessage.Numeric
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.github.oshai.kotlinlogging.slf4j.logger
+import io.ktor.network.sockets.Socket
+import io.ktor.network.sockets.openReadChannel
+import io.ktor.network.sockets.openWriteChannel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.channels.Channel
@@ -22,14 +27,12 @@ import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
-import kotlinx.coroutines.withTimeoutOrNull
 import org.slf4j.helpers.NOPLogger
 import kotlin.reflect.KClass
 import kotlin.reflect.cast
 
 class Server(
-    @PublishedApi internal val msgBuffer: SharedFlow<ServerMessage>,
-    @PublishedApi internal val outgoingMessages: Channel<ClientMessage>,
+    socket: Socket,
     private val scope: CoroutineScope,
     enableLogging: Boolean = false,
 ) {
@@ -47,6 +50,20 @@ class Server(
 
     private val _users = MutableStateFlow<List<User>>(emptyList())
     val users: StateFlow<List<User>> = _users.asStateFlow()
+
+    private val reader = MessageReader(socket.openReadChannel(), scope, enableLogging)
+    private val writer = MessageWriter(socket.openWriteChannel(true), scope, enableLogging)
+
+    init {
+        reader.start()
+        writer.start()
+    }
+
+    @PublishedApi
+    internal val msgBuffer: SharedFlow<ServerMessage> = reader.sharedMessageBuffer
+
+    @PublishedApi
+    internal val outgoingMessages: Channel<ClientMessage> = writer.outgoingMessages
 
     init {
         listen()
@@ -112,35 +129,13 @@ class Server(
                 }
                 is ServerMessage.Cap.LS -> {
                     logger.info { "[C] Received capabilities: ${msg.capabilities}" }
-                    val serializedCapabilities = CapabilityNegotiator.getSupportedCapabilities(msg)
+                    val serializedCapabilities = CapabilityNegotiator.getSupportedCapabilities(msg).toList()
                     capabilities.addAll(serializedCapabilities)
                 }
                 else -> {}
             }
         }
     }
-
-    /**
-     * Fetch messages of type T until untilMessage appears in buffer
-     * @param subscriptionMessage A lambda to execute before waiting for U
-     * @param U The server message to wait for before returning the Set of messages
-     * @param T The type of ServerMessage to fetch
-     * @return A set of messages of type T in the buffer that arrive before untilMessage appears
-     */
-//    suspend inline fun <reified T : ServerMessage, reified U : ServerMessage> fetchMessagesOfType(
-//        timeoutMillis: Long = 5000,
-//        noinline subscriptionMessage: suspend () -> Unit = {},
-//    ): List<T> {
-//        val buffer = mutableListOf<T>()
-//        withTimeoutOrNull(timeoutMillis) {
-//            msgBuffer
-//                .onSubscription { subscriptionMessage() }
-//                .takeWhile { it !is U }
-//                .filterIsInstance<T>()
-//                .collect { buffer.add(it) }
-//        } ?: logger.error { "Timed out while waiting to receive ${U::class}" }
-//        return buffer.toList()
-//    }
 
     fun fetchFeatures() {
     }

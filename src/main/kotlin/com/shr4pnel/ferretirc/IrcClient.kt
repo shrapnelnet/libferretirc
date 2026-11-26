@@ -6,50 +6,32 @@ import com.shr4pnel.ferretirc.irc.User
 import com.shr4pnel.ferretirc.net.Connection
 import com.shr4pnel.ferretirc.net.messages.ClientMessage
 import com.shr4pnel.ferretirc.net.messages.ServerMessage
-import io.github.oshai.kotlinlogging.KotlinLoggingConfiguration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 
-class IrcClient(
-    hostname: String,
-    port: Int,
+class IrcClient private constructor(
+    val server: Server,
     val enableLogging: Boolean = false,
 ) {
-    init {
-        KotlinLoggingConfiguration.logStartupMessage = false
+    companion object Factory {
+        suspend fun connect(hostname: String, port: Int, enableLogging: Boolean = false): IrcClient {
+            val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+            val server = Connection(hostname, port, scope, enableLogging).connect()
+            return IrcClient(server, enableLogging)
+        }
     }
 
-//    private val logger = if (enableLogging) KotlinLogging.logger {} else KotlinLogging.logger(NOPLogger.NOP_LOGGER)
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    lateinit var server: Server
-        private set
-
     val user = User()
-
-    @PublishedApi
-    internal val connection = Connection(hostname, port, scope, enableLogging)
-
-    /**
-     * Connect to the socket
-     */
-    suspend fun connect() {
-        server = connection.connect()
-    }
 
     /**
      * Send a message to the IRC server message writer
      * @param message The client message to send to the server
      */
-    suspend fun queueMessage(message: ClientMessage) {
-        if (!::server.isInitialized) {
-            throw IllegalStateException("Attempt to call queueMessage() without a connection established to an IRC server")
-        }
-        server.outgoingMessages.send(message)
-    }
-
+    suspend fun queueMessage(message: ClientMessage) = server.outgoingMessages.send(message)
     suspend fun join(channel: String) = queueMessage(ClientMessage.Join(channel))
     suspend fun quit(reason: String) = queueMessage(ClientMessage.Quit(reason))
     suspend fun part(channels: List<String>) = queueMessage(ClientMessage.Part(channels))
@@ -111,6 +93,7 @@ class IrcClient(
         noinline action: suspend () -> Unit,
     ): T = server.waitForNext(T::class, predicate) { action() }
 
+    // todo - capability negotiation here
     suspend fun register(
         nick: String,
         realName: String? = null,

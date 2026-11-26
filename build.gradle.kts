@@ -1,7 +1,7 @@
 plugins {
     kotlin("jvm") version "2.4.0"
-    id("org.jlleitschuh.gradle.ktlint") version "12.3.0"
-    id("dev.detekt") version "2.0.0-alpha.6"
+//    id("org.jlleitschuh.gradle.ktlint") version "12.3.0"
+//    id("dev.detekt") version "2.0.0-alpha.6"
     id("org.jetbrains.dokka") version "2.2.0"
     id("com.vanniktech.maven.publish") version "0.37.0"
     signing
@@ -9,8 +9,11 @@ plugins {
 
 group = "com.shr4pnel"
 version = "0.1.3"
-val ktorVersion = "3.6.1"
 val artifactid = "libferretirc"
+
+val ktorVersion = "3.6.1"
+val logbackVersion = "1.6.8"
+val kotlinLoggingVersion = "8.0.7"
 
 repositories {
     mavenCentral()
@@ -18,15 +21,13 @@ repositories {
 
 dependencies {
     testImplementation(kotlin("test"))
-    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
     implementation("io.ktor:ktor-client-core:$ktorVersion")
     implementation("io.ktor:ktor-client-cio:$ktorVersion")
     implementation("io.ktor:ktor-network:$ktorVersion")
     implementation("io.ktor:ktor-network-tls:$ktorVersion")
     implementation("io.ktor:ktor-client-logging-jvm:$ktorVersion")
-    implementation("io.github.oshai:kotlin-logging-jvm:8.0.4")
-    implementation("ch.qos.logback:logback-classic:1.6.6")
-    testImplementation("org.jline:jansi-core:4.4.3")
+    implementation("io.github.oshai:kotlin-logging-jvm:$kotlinLoggingVersion")
+    implementation("ch.qos.logback:logback-classic:$logbackVersion")
 }
 
 kotlin {

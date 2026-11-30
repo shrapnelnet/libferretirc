@@ -3,7 +3,7 @@ package com.shr4pnel.ferretirc.net.messages
 import com.shr4pnel.ferretirc.irc.IRCChannel
 
 /**
- * IRC Messages sent by the client
+ * Sealed class hierarchy representing messages the client can send to the server
  */
 sealed class ClientMessage(val strName: String) {
     fun toWire() = "${toWireIntermediate()}\r\n".encodeToByteArray()
@@ -14,7 +14,8 @@ sealed class ClientMessage(val strName: String) {
     fun toWireIntermediate(): String = buildString {
         append(strName)
         params.forEach { append(" $it") }
-        trailing?.let { append(" :$it") }
+        if (!trailing.isNullOrEmpty())
+            append(" :$trailing")
     }
 
     override fun toString() = "$strName[params=$params trailing=:$trailing]"

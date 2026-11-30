@@ -47,48 +47,52 @@ tasks.test {
     )
 }
 
-publishing {
-    repositories {
-        maven {
-            name = "gitea"
-            url = uri("https://git.shr4pnel.com/api/packages/observer/maven")
-            credentials(HttpHeaderCredentials::class) {
-                name = "Authorization"
-                value = "token ${providers.gradleProperty("giteaAuthHeaderValue").get()}"
-            }
-            authentication {
-                create<HttpHeaderAuthentication>("httpheaderauth")
+val authHeaderValue = providers.gradleProperty("giteaAuthHeaderValue").getOrElse("")
+
+if (authHeaderValue.isNotEmpty()) {
+    publishing {
+        repositories {
+            maven {
+                name = "gitea"
+                url = uri("https://git.shr4pnel.com/api/packages/observer/maven")
+                credentials(HttpHeaderCredentials::class) {
+                    name = "Authorization"
+                    value = "token $authHeaderValue"
+                }
+                authentication {
+                    create<HttpHeaderAuthentication>("httpheaderauth")
+                }
             }
         }
     }
-}
 
-mavenPublishing {
-    coordinates(group as String, artifactid, version as String)
-    pom {
-        name = "libferretirc"
-        description = "An asynchronous IRC client library implementation written in Kotlin"
-        inceptionYear = "2026"
-        url = "https://git.shr4pnel.com/observer/ferretirc-client"
-        licenses {
-            license {
-                name = "GNU General Public License (GPL) version 3.0"
-                url = "https://www.gnu.org/licenses/gpl-3.0.txt"
-                distribution = "https://www.gnu.org/licenses/gpl-3.0.txt"
-            }
-        }
-        developers {
-            developer {
-                id = "shr4pnel"
-                name = "Tyler"
-                url = "https://git.shr4pnel.com/observer/"
-                email = "admin@shr4pnel.com"
-            }
-        }
-        scm {
+    mavenPublishing {
+        coordinates(group as String, artifactid, version as String)
+        pom {
+            name = "libferretirc"
+            description = "An asynchronous IRC client library implementation written in Kotlin"
+            inceptionYear = "2026"
             url = "https://git.shr4pnel.com/observer/ferretirc-client"
-            connection = "scm:git:git://git.shr4pnel.com/observer/ferretirc-client"
-            developerConnection = "scm:git:ssh://tyler@git.shr4pnel.com/observer/ferretirc-client.git"
+            licenses {
+                license {
+                    name = "GNU General Public License (GPL) version 3.0"
+                    url = "https://www.gnu.org/licenses/gpl-3.0.txt"
+                    distribution = "https://www.gnu.org/licenses/gpl-3.0.txt"
+                }
+            }
+            developers {
+                developer {
+                    id = "shr4pnel"
+                    name = "shr4pnel"
+                    url = "https://git.shr4pnel.com/observer/"
+                    email = "admin@shr4pnel.com"
+                }
+            }
+            scm {
+                url = "https://git.shr4pnel.com/observer/ferretirc-client"
+                connection = "scm:git:git://git.shr4pnel.com/observer/ferretirc-client"
+                developerConnection = "scm:git:ssh://tyler@git.shr4pnel.com/observer/ferretirc-client.git"
+            }
         }
     }
 }

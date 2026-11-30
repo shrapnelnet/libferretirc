@@ -14,6 +14,7 @@ val artifactid = "libferretirc"
 val ktorVersion = "3.6.1"
 val logbackVersion = "1.6.8"
 val kotlinLoggingVersion = "8.0.7"
+val testContainersVersion = "2.0.5"
 
 repositories {
     mavenCentral()
@@ -21,6 +22,8 @@ repositories {
 
 dependencies {
     testImplementation(kotlin("test"))
+    testImplementation("org.testcontainers:testcontainers-junit-jupiter:$testContainersVersion")
+    testImplementation("org.testcontainers:testcontainers:$testContainersVersion")
     implementation("io.ktor:ktor-client-core:$ktorVersion")
     implementation("io.ktor:ktor-client-cio:$ktorVersion")
     implementation("io.ktor:ktor-network:$ktorVersion")
@@ -44,6 +47,10 @@ tasks.test {
         layout.projectDirectory
             .dir("src/test/resources/")
             .asFile.absolutePath,
+    )
+    environment(
+        "TESTCONTAINERS_RYUK_DISABLED",
+        "true",
     )
 }
 

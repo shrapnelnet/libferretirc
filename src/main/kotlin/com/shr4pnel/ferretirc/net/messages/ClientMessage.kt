@@ -42,9 +42,12 @@ sealed class ClientMessage(val strName: String) {
                 get() = TODO("IMPLEMENT CAP LIST")
         }
 
-        class REQ(val version: Int?) : Cap() {
+        class REQ(val capabilities: String) : Cap() {
             override val params: kotlin.collections.List<String>
-                get() = TODO("IMPL CAP REQ")
+                get() = listOf("REQ")
+
+            override val trailing: String
+                get() = capabilities
         }
 
         class END : Cap() {
@@ -141,6 +144,5 @@ sealed class ClientMessage(val strName: String) {
     }
 
     object LUsers : ClientMessage("LUSERS")
-
     object Version : ClientMessage("VERSION")
 }

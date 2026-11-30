@@ -1,6 +1,6 @@
 # FerretIRC - Client Library
 
-ferretirc-client v0.1.2
+ferretirc-client v0.1.5
 
 [Maven Repo](https://central.sonatype.com/artifact/com.shr4pnel/libferretirc)
 
@@ -12,8 +12,11 @@ When these are compatible, IRCv3 features will follow, e.g. SASL authentication,
 
 ## Dependencies
 
-- ngircd (this is inflexible as it has no windows builds, will add more IRCDs for testing later)
-- sed
-- ts (from moreutils)
+- Docker (to run tests)
+- JRE/JDK 17+
 
+## Testing
 
+Use the gradle wrapper to start the test task, e.g.:
+
+`./gradlew test`

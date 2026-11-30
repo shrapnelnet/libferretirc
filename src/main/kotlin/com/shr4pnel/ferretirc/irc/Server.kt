@@ -13,6 +13,7 @@ import io.ktor.network.sockets.Socket
 import io.ktor.network.sockets.openReadChannel
 import io.ktor.network.sockets.openWriteChannel
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,6 +25,7 @@ import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onSubscription
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
@@ -42,7 +44,8 @@ class Server(
     private val _features = MutableStateFlow<List<ISupportFeature>>(emptyList())
     val features: StateFlow<List<ISupportFeature>> = _features.asStateFlow()
 
-    val capabilities = mutableListOf<Capabilities>()
+    private val _capabilities = Channel<Capabilities>()
+    val capabilities = _capabilities.receiveAsFlow()
 
     /** Backing field for channels storing the current state of visible channels */
     private val _channels = MutableStateFlow<List<IRCChannel>>(emptyList())
@@ -114,7 +117,7 @@ class Server(
     /**
      * Listen for essential server messages that require a response
      */
-    private fun listen() = scope.launch {
+    private fun listen() = scope.launch(start = CoroutineStart.UNDISPATCHED) {
         msgBuffer.collect { msg ->
             when (msg) {
                 is Numeric.RPL_ISUPPORT -> {
@@ -128,9 +131,12 @@ class Server(
                     scope.launch { outgoingMessages.send(pong) }
                 }
                 is ServerMessage.Cap.LS -> {
-                    logger.info { "[C] Received capabilities: ${msg.capabilities}" }
-                    val serializedCapabilities = CapabilityNegotiator.getSupportedCapabilities(msg).toList()
-                    capabilities.addAll(serializedCapabilities)
+                    logger.info { "[C] Capabilities advertised: ${msg.capabilities}" }
+                    CapabilityNegotiator.getSupportedCapabilities(msg).forEach {
+                        _capabilities.send(it)
+                    }
+                    if (!msg.moreCapabilitiesToParse)
+                        _capabilities.close()
                 }
                 else -> {}
             }

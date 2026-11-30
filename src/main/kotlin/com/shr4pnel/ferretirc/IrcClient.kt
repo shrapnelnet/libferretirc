@@ -10,6 +10,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.toSet
 
 class IrcClient private constructor(
     val server: Server,
@@ -102,21 +103,27 @@ class IrcClient private constructor(
         val nick2 = "${nick}_"
         val nick3 = "${nick}__"
         val nick4 = "${nick}___"
-        val messages =
-            buildList {
-                if (!password.isNullOrEmpty())
-                    add(ClientMessage.Pass(password))
+        val capNegotiationMessages = buildList {
+            if (!password.isNullOrEmpty())
+                add(ClientMessage.Pass(password))
 
-                add(ClientMessage.Cap.LS())
-                add(ClientMessage.Nick(nick))
+            add(ClientMessage.Cap.LS())
+            add(ClientMessage.Nick(nick))
 
-                if (!realName.isNullOrEmpty())
-                    add(ClientMessage.User(nick, realName))
-                else
-                    add(ClientMessage.User(nick, nick))
-                add(ClientMessage.Cap.END())
-            }.toTypedArray()
-
-        waitForNextMessageAfterAction<ServerMessage.Numeric.RPL_WELCOME> { queueMessages(*messages) }
+            if (!realName.isNullOrEmpty())
+                add(ClientMessage.User(nick, realName))
+            else
+                add(ClientMessage.User(nick, nick))
+        }.toTypedArray()
+        waitForNextMessageAfterAction<ServerMessage.Cap.LS> { queueMessages(*capNegotiationMessages) }
+        val capabilities = server.capabilities.toSet()
+        val capabilityString = buildString {
+            for (cap in capabilities) {
+                append("${cap.name} ")
+            }
+        }
+        val requestParsedCaps = ClientMessage.Cap.REQ(capabilityString)
+        queueMessageAndWaitForNext<ServerMessage.Cap.ACK>(requestParsedCaps)
+        queueMessageAndWaitForNext<ServerMessage.Numeric.RPL_WELCOME>(ClientMessage.Cap.END())
     }
 }

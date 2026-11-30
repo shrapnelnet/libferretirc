@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.toSet
 
 class IrcClient private constructor(
     val server: Server,
-    val enableLogging: Boolean = false,
+    enableLogging: Boolean = false,
 ) {
     companion object Factory {
         suspend fun connect(hostname: String, port: Int, enableLogging: Boolean = false): IrcClient {

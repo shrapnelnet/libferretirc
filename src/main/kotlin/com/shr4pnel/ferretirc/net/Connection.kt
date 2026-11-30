@@ -8,6 +8,7 @@ import io.ktor.network.sockets.aSocket
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.slf4j.helpers.NOPLogger
+import java.net.ConnectException
 
 class Connection(
     val hostname: String,
@@ -21,7 +22,12 @@ class Connection(
 
     suspend fun connect(): Server {
         logger.info { "Attempting to connect to $hostname:$port" }
-        val socket = socketBuilder.connect(hostname, port)
-        return Server(socket, scope, enableLogging)
+        try {
+            val socket = socketBuilder.connect(hostname, port)
+            return Server(socket, scope, enableLogging)
+        } catch (e: ConnectException) {
+            logger.error { "Failed to connect to $hostname:$port" }
+            throw e
+        }
     }
 }

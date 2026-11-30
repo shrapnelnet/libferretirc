@@ -1,11 +1,11 @@
 package com.shr4pnel.ferretirc.net.messages
 
 /**
- * Representation of responses from the IRC server
+ * Sealed class hierarchy representing messages the server may send to the client
  */
 sealed class ServerMessage {
     sealed class Cap : ServerMessage() {
-        data class LS(val capabilities: List<String>) : Cap()
+        data class LS(val capabilities: List<String>, val moreCapabilitiesToParse: Boolean) : Cap()
         data class ACK(val capabilities: List<String>) : Cap()
     }
     data class Pong(val token: String? = null) : ServerMessage()
@@ -40,7 +40,7 @@ sealed class ServerMessage {
         data class RPL_ADMINLOC1(val location: String) : Numeric(257)
         data class RPL_ADMINLOC2(val location: String) : Numeric(258)
         data class RPL_ADMINEMAIL(val emailInfo: String) : Numeric(258)
-        data class RPL_TRYAGAIN(val command: String, val reason: String): Numeric(263)
+        data class RPL_TRYAGAIN(val command: String, val reason: String) : Numeric(263)
         data class RPL_LOCALUSERS(val connClients: Int, val maxConnClients: Int) : Numeric(265)
         data class RPL_GLOBALUSERS(val message: String) : Numeric(266)
         data object RPL_LISTSTART : Numeric(321)

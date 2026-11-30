@@ -64,7 +64,7 @@ class MessageParser(val incoming: Channel<String>, enableLogging: Boolean = fals
                         "JOIN" -> Join(getTrailingParameterString())
                         "CAP" -> {
                             when (val subcommand = getNonTrailingParameters().last()) {
-                                "LS" -> Cap.LS(getTrailingParameters())
+                                "LS" -> Cap.LS(getTrailingParameters(), getNonTrailingParameters().last() == "*")
                                 "ACK" -> Cap.ACK(getTrailingParameters())
                                 else -> throw IllegalArgumentException(
                                     "Couldn't parse CAP * $subcommand: Unrecognised subcommand $subcommand",

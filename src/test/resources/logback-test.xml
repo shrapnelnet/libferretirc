@@ -7,7 +7,7 @@
     <include resource="logback-base.xml"/>
     <logger name="com.shr4pnel" level="trace" additivity="false">
         <appender-ref ref="STDOUT"/>
-        <appender-ref ref="FILE"/>
+        <appender-ref ref="TESTFILE"/>
     </logger>
     <root level="warn">
         <appender-ref ref="STDOUT"/>

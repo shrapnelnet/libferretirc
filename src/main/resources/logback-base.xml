@@ -16,7 +16,7 @@
             <level>${STDOUT_LEVEL:-debug}</level>
         </filter>
         <encoder class="PatternLayoutEncoder">
-            <pattern>%d{ss.SSS} %highlightext(%level) %green(%-13.13threadconvert(%t)) %magenta(%-22.22logger) %boldwhiteext(%msg) %n</pattern>
+            <pattern>%d{ss.SSS} %highlightext(%level) %green(%-16.16(%t)) %magenta(%-32.32logger) %boldwhiteext(%msg) %n</pattern>
         </encoder>
     </appender>
     <appender name="FILE" class="FileAppender">
@@ -24,7 +24,17 @@
         <immediateFlush>true</immediateFlush>
         <append>false</append>
         <encoder class="PatternLayoutEncoder">
-            <pattern>%d{HH:mm:ss.SSS} %-20.20([%threadconvert(%t)/%level]) %logger %msg%n</pattern>
+            <pattern>%d{HH:mm:ss.SSS} %t/%level %logger %msg%n</pattern>
+        </encoder>
+    </appender>
+    <appender name="TESTFILE" class="FileAppender">
+        <filter class="ThresholdFilter">
+            <level>${STDOUT_LEVEL:-trace}</level>
+        </filter>
+        <append>false</append>
+        <file>${TEST_LOG_DIR}/libferretirc.test.log</file>
+        <encoder class="PatternLayoutEncoder">
+            <pattern>%d{HH:mm:ss.SSS} %t/%level %logger %msg%n</pattern>
         </encoder>
     </appender>
     <shutdownHook class="DefaultShutdownHook"/>

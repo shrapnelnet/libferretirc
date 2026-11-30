@@ -3,56 +3,77 @@ package com.shr4pnel.ferretirc
 import com.shr4pnel.ferretirc.net.messages.ClientMessage
 import com.shr4pnel.ferretirc.net.messages.ServerMessage
 import io.github.oshai.kotlinlogging.KotlinLogging
-import kotlinx.coroutines.delay
+import io.github.oshai.kotlinlogging.slf4j.internal.Slf4jLogger
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Isolated
+import org.testcontainers.containers.GenericContainer
+import org.testcontainers.containers.output.Slf4jLogConsumer
+import org.testcontainers.containers.wait.strategy.Wait
+import org.testcontainers.junit.jupiter.Container
+import org.testcontainers.junit.jupiter.Testcontainers
+import org.testcontainers.utility.DockerImageName
+import org.testcontainers.utility.MountableFile
 import java.io.File
-import java.io.IOException
-import java.net.Socket
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
 
 /**
- * InspIRCd has better support for IRCv3 than ngIRCd
+ * Integration tests against the inspircd IRC server
  */
 @Isolated
+@Testcontainers
 class InspIRCdTests {
-    private val logger = KotlinLogging.logger {}
-
     companion object {
-        private val logger = KotlinLogging.logger {}
+        val logger = KotlinLogging.logger {}
+        val underlyingLogger = (logger as? Slf4jLogger<*>)?.underlyingLogger
+
         private val stripANSIPattern = Regex("\u001B\\[[0-?]*[ -/]*[@-~]")
-        lateinit var inspircd: Process
         lateinit var client: IrcClient
         lateinit var guestUser: IrcClient
+
+        private val inspircdImageName = DockerImageName.parse("inspircd/inspircd-docker:4.12.1")
+        private val inspircdConfigPath = File("src/test/resources/inspircd.conf").path
+        private val inspircdConfig = MountableFile.forHostPath(inspircdConfigPath)
+        private const val inspircdConfigGuestPath = "/inspircd/conf/inspircd.conf"
+        private val inspircdModulesPath = File("src/test/resources/modules.conf").absolutePath
+        private const val inspircdModulesGuestPath = "/inspircd/conf/modules.conf"
+        private val inspircdModules = MountableFile.forHostPath(inspircdModulesPath)
+        private val inspircdMOTDPath = File("src/test/resources/motd.txt").absolutePath
+        private val inspircdMOTD = MountableFile.forHostPath(inspircdMOTDPath)
+        private const val inspircdMOTDGuestPath = "/inspircd/conf/docker.motd"
+
+        // These environment variables are consumed by inspircd.conf, look for &.env
+        private val inspircdEnvironment = mapOf(
+            "FERRETIRC_INSPIRCD_MODULES" to inspircdModulesGuestPath,
+            "FERRETIRC_INSPIRCD_MOTD" to inspircdMOTDGuestPath,
+            "INSP_ENABLE_DNSBL" to "no",
+        )
+
+        @Container
+        val inspircdImage = GenericContainer(inspircdImageName)
+            .withExposedPorts(6657)
+            .withLogConsumer(Slf4jLogConsumer(underlyingLogger))
+            .withCopyFileToContainer(inspircdModules, inspircdModulesGuestPath)
+            .withCopyFileToContainer(inspircdMOTD, inspircdMOTDGuestPath)
+            .withCopyFileToContainer(inspircdConfig, inspircdConfigGuestPath)
+            .withEnv(inspircdEnvironment)
+            .waitingFor(Wait.forLogMessage(".*is now running as.*\\n", 1)) // todo - more robust health check here
+            .withCommand("-c $inspircdConfigGuestPath") // [-d]: debug, [-c]: path to config
 
         @JvmStatic
         @BeforeAll
         fun setup(): Unit =
             runBlocking {
-                val logFile = File("src/test/resources/logs/inspircd.log")
-                logFile.createNewFile()
-                val inspircdConfigPath = File("src/test/resources/inspircd.conf").path
-                val inspircdModulesPath = File("src/test/resources/modules.conf").absolutePath
-                val inspircdMOTDPath = File("src/test/resources/motd.txt").absolutePath
-                // [-d] debug [-F] no-Fork [-c] config path
-                val inspircdSetup = ProcessBuilder("inspircd", "-dFc", inspircdConfigPath)
-                inspircdSetup.environment()["FERRETIRC_INSPIRCD_MODULES"] = inspircdModulesPath
-                inspircdSetup.environment()["FERRETIRC_INSPIRCD_MOTD"] = inspircdMOTDPath
-                inspircd = inspircdSetup
-                    .redirectErrorStream(true)
-                    .redirectOutput(logFile)
-                    .start()
-
-                awaitInspircd(inspircd)
-                client = IrcClient.connect("localhost", 6657, true)
-                guestUser = IrcClient.connect("localhost", 6657)
+                logger.info { "InspIRCd container is ready!" }
+//                val logFile = File("src/test/resources/logs/inspircd.log")
+//                logFile.createNewFile()
+                val port = inspircdImage.getMappedPort(6657)
+                val host = inspircdImage.host
+                client = IrcClient.connect(host, port, true)
+                guestUser = IrcClient.connect(host, port)
                 client.register("shr4p", "Tyler Fullname", "password")
                 val default = client.fetchChannels().first()
                 client.join(default.chanName)
@@ -60,26 +81,12 @@ class InspIRCdTests {
                 guestUser.join(default.chanName)
             }
 
-        private suspend fun awaitInspircd(process: Process) {
-            withTimeout(2.seconds) {
-                while (true) {
-                    check(process.isAlive) { "Inspircd quit unexpectedly early with exit value ${process.exitValue()}" }
-                    try {
-                        Socket("localhost", 6657)
-                        break
-                    } catch (_: IOException) {
-                        delay(50.milliseconds)
-                    }
-                }
-            }
-        }
-
         @JvmStatic
         @AfterAll
         fun shutdown() =
             runBlocking {
                 logger.info { "Killing inspIRCd server" }
-                inspircd.destroy()
+                inspircdImage.close()
                 val log = File("src/test/resources/logs/inspircd.log")
                 val cleanedLog = log.readText().replace(stripANSIPattern, "")
                 log.writeText(cleanedLog)

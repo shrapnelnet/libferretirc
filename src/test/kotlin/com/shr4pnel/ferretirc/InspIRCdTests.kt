@@ -8,7 +8,6 @@ import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.parallel.Isolated
 import org.testcontainers.containers.GenericContainer
 import org.testcontainers.containers.output.Slf4jLogConsumer
 import org.testcontainers.containers.wait.strategy.Wait
@@ -23,7 +22,6 @@ import kotlin.test.assertEquals
 /**
  * Integration tests against the inspircd IRC server
  */
-@Isolated
 @Testcontainers
 class InspIRCdTests {
     companion object {
@@ -68,8 +66,6 @@ class InspIRCdTests {
         fun setup(): Unit =
             runBlocking {
                 logger.info { "InspIRCd container is ready!" }
-//                val logFile = File("src/test/resources/logs/inspircd.log")
-//                logFile.createNewFile()
                 val port = inspircdImage.getMappedPort(6657)
                 val host = inspircdImage.host
                 client = IrcClient.connect(host, port, true)

@@ -17,6 +17,7 @@ val ktorVersion = "3.6.1"
 val logbackVersion = "1.6.8"
 val kotlinLoggingVersion = "8.0.7"
 val testContainersVersion = "2.0.5"
+val okhttpVersion = "5.5.1"
 
 repositories {
     mavenCentral()
@@ -26,6 +27,7 @@ dependencies {
     testImplementation(kotlin("test"))
     testImplementation("org.testcontainers:testcontainers-junit-jupiter:$testContainersVersion")
     testImplementation("org.testcontainers:testcontainers:$testContainersVersion")
+    testImplementation("com.squareup.okhttp3:okhttp-tls:$okhttpVersion")
     implementation("io.ktor:ktor-client-core:$ktorVersion")
     implementation("io.ktor:ktor-client-cio:$ktorVersion")
     implementation("io.ktor:ktor-network:$ktorVersion")
@@ -54,6 +56,7 @@ tasks.test {
     testLogging.showStandardStreams = true
     val logDir = layout.projectDirectory.dir("src/test/resources/logs").toString()
     systemProperty("TEST_LOG_DIR", logDir)
+    systemProperty("javax.net.debug", "ssl")
     environment(
         "FERRETIRC_INSPIRCD_MODULES",
         layout.projectDirectory

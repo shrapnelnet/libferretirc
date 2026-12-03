@@ -20,7 +20,7 @@
         </encoder>
     </appender>
     <appender name="FILE" class="FileAppender">
-        <file>${TEST_LOG_DIR}/libferretirc.log</file>
+        <file>src/test/resources/logs/libferretirc.log</file>
         <immediateFlush>true</immediateFlush>
         <append>false</append>
         <encoder class="PatternLayoutEncoder">
@@ -32,7 +32,7 @@
             <level>${STDOUT_LEVEL:-trace}</level>
         </filter>
         <append>false</append>
-        <file>${TEST_LOG_DIR}/libferretirc.test.log</file>
+        <file>src/test/resources/logs/libferretirc.test.log</file>
         <encoder class="PatternLayoutEncoder">
             <pattern>%d{HH:mm:ss.SSS} %t/%level %logger %msg%n</pattern>
         </encoder>

@@ -97,7 +97,16 @@ class HighlightingCompositeConverterExt : ForegroundBackgroundCompositeConverter
  * Converter rule which pulls out the last string of the thread split by spaces
  */
 class ThreadConverter<E> : CompositeConverter<E>() {
-    override fun transform(event: E, `in`: String) = `in`.split(" ").last()
+    override fun transform(event: E, `in`: String): String {
+        if (`in`.contains("docker-java-stream"))
+            return "docker-testcon"
+        return `in`.split(" ").last()
+    }
+}
+
+class InspIRCdVerbosityDecreaser<E> : CompositeConverter<E>() {
+    private val pattern = Regex("STDOUT:.+\\d{2} \\w+: ")
+    override fun transform(event: E, `in`: String) = `in`.replace(pattern, "")
 }
 
 /**

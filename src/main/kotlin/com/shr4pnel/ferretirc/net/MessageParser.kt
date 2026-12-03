@@ -7,6 +7,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import io.github.oshai.kotlinlogging.slf4j.logger
 import kotlinx.coroutines.channels.Channel
 import org.slf4j.helpers.NOPLogger
+import com.shr4pnel.ferretirc.net.messages.ServerMessage.Numeric.Error as E
 
 class MessageParser(val incoming: Channel<String>, enableLogging: Boolean = false) {
     val incomingParsedMessages = Channel<ServerMessage>()
@@ -115,11 +116,19 @@ class MessageParser(val incoming: Channel<String>, enableLogging: Boolean = fals
                     CREATED(3),
                     MYINFO(4),
                     ISUPPORT(5),
-                    BOUNCE(10),
+                    STATSLINKINFO(211),
                     STATSCOMMANDS(212),
+                    STATSCLINE(213),
+                    STATSNLINE(214),
+                    STATSILINE(215),
+                    STATSKLINE(216),
+                    STATSQLINE(217),
+                    STATSYLINE(218),
                     ENDOFSTATS(219),
                     UMODEIS(221),
                     STATSUPTIME(242),
+                    STATSOLINE(243),
+                    STATSHLINE(244),
                     STATSCONN(250),
                     LUSERCLIENT(251),
                     LUSEROP(252),
@@ -146,6 +155,8 @@ class MessageParser(val incoming: Channel<String>, enableLogging: Boolean = fals
                     MOTDSTART(375),
                     ENDOFMOTD(376),
                     YOUREOPER(381),
+                    TIME(391),
+                    NEEDMOREPARAMS(461),
                     NONE(0xbeef), ;
 
                     companion object {
@@ -161,7 +172,6 @@ class MessageParser(val incoming: Channel<String>, enableLogging: Boolean = fals
                         RPL.YOURHOST -> RPL_YOURHOST(getTrailingParameterString())
                         RPL.CREATED -> RPL_CREATED(getTrailingParameterString())
                         RPL.MYINFO -> RPL_MYINFO(parameters.toString())
-                        RPL.BOUNCE -> UNIMPLEMENTED(parameters.toString())
                         RPL.ISUPPORT -> RPL_ISUPPORT(getNonTrailingParameterString(1).split(" "))
                         RPL.LISTSTART -> RPL_LISTSTART
                         RPL.LIST -> RPL_LIST(
@@ -169,14 +179,22 @@ class MessageParser(val incoming: Channel<String>, enableLogging: Boolean = fals
                             parameters[2].toInt(),
                             getTrailingParameterString(),
                         )
-
                         RPL.LISTEND -> RPL_LISTEND
                         RPL.STATSCOMMANDS -> UNIMPLEMENTED(parameters.toString())
+                        RPL.STATSLINKINFO -> RPL_STATSLINKINFO(parameters.toString())
+                        RPL.STATSCLINE -> RPL_STATSCLINE(parameters.toString())
+                        RPL.STATSNLINE -> RPL_STATSNLINE(parameters.toString())
+                        RPL.STATSILINE -> RPL_STATSILINE(parameters.toString())
+                        RPL.STATSKLINE -> RPL_STATSKLINE(parameters.toString())
+                        RPL.STATSQLINE -> RPL_STATSQLINE(parameters.toString())
+                        RPL.STATSYLINE -> RPL_STATSYLINE(parameters.toString())
                         RPL.ENDOFSTATS -> RPL_ENDOFSTATS(parameters.toString())
                         RPL.UMODEIS -> RPL_UMODEIS(getNonTrailingParameterString())
                         RPL.STATSUPTIME -> RPL_STATSUPTIME(parameters.toString())
+                        RPL.STATSOLINE -> RPL_STATSOLINE(parameters.toString())
+                        RPL.STATSHLINE -> RPL_STATSHLINE(parameters.toString())
                         RPL.STATSCONN -> RPL_STATSCONN(parameters.toString())
-                        RPL.LUSERCLIENT -> RPL_LUSERCLIENT(parameters.toString()) // todo: :There are <u> users and <i> invisible on <s> servers: use as params
+                        RPL.LUSERCLIENT -> RPL_LUSERCLIENT(parameters.toString())
                         RPL.LUSEROP -> RPL_LUSEROP(parameters.toString())
                         RPL.LUSERUNKNOWN -> RPL_LUSERUNKNOWN(parameters.toString())
                         RPL.LUSERCHANNELS -> RPL_LUSERCHANNELS(parameters.toString())
@@ -198,6 +216,8 @@ class MessageParser(val incoming: Channel<String>, enableLogging: Boolean = fals
                         RPL.MOTDSTART -> RPL_MOTDSTART
                         RPL.ENDOFMOTD -> RPL_ENDOFMOTD
                         RPL.YOUREOPER -> RPL_YOUREOPER
+                        RPL.TIME -> RPL_TIME(getTrailingParameterString())
+                        RPL.NEEDMOREPARAMS -> E.ERR_NEEDMOREPARAMS(getNonTrailingParameters().last(), getTrailingParameterString())
                         RPL.NONE -> UNIMPLEMENTED(parameters.toString())
                     }
             }

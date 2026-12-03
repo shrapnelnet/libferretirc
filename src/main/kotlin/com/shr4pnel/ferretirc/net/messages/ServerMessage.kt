@@ -24,13 +24,20 @@ sealed class ServerMessage {
         data class RPL_CREATED(val message: String) : Numeric(3)
         data class RPL_MYINFO(val message: String) : Numeric(4)
         data class RPL_ISUPPORT(val keypairs: List<String>) : Numeric(5)
-        data class RPL_BOUNCE(val message: String) : Numeric(10)
+        data class RPL_STATSLINKINFO(val message: String) : Numeric(211)
         data class RPL_STATSCOMMANDS(val message: String) : Numeric(212)
+        data class RPL_STATSCLINE(val cLine: String) : Numeric(213)
+        data class RPL_STATSNLINE(val nLine: String) : Numeric(214)
+        data class RPL_STATSILINE(val iLine: String) : Numeric(215)
+        data class RPL_STATSKLINE(val kLine: String) : Numeric(216)
+        data class RPL_STATSQLINE(val qLine: String) : Numeric(217) // Conflicts with RPL_STATSPLINE from ircu https://defs.ircdocs.horse/defs/numerics#rpl-statsqline-217
+        data class RPL_STATSYLINE(val yLine: String) : Numeric(218)
         data class RPL_ENDOFSTATS(val message: String) : Numeric(219)
         data class RPL_UMODEIS(val mode: String) : Numeric(221)
         data class RPL_STATSUPTIME(val message: String) : Numeric(242)
-        // CONFLICTS WITH RPL_STATSDLINE FROM RFC 2812 https://defs.ircdocs.horse/defs/numerics#rpl-statsconn-250
-        data class RPL_STATSCONN(val message: String) : Numeric(250)
+        data class RPL_STATSOLINE(val oLine: String) : Numeric(243)
+        data class RPL_STATSHLINE(val hLine: String) : Numeric(244)
+        data class RPL_STATSCONN(val message: String) : Numeric(250) // CONFLICTS WITH RPL_STATSDLINE FROM RFC 2812 https://defs.ircdocs.horse/defs/numerics#rpl-statsconn-250
         data class RPL_LUSERCLIENT(val message: String) : Numeric(251)
         data class RPL_LUSEROP(val message: String) : Numeric(252)
         data class RPL_LUSERUNKNOWN(val message: String) : Numeric(253)
@@ -56,5 +63,11 @@ sealed class ServerMessage {
         data object RPL_MOTDSTART : Numeric(375)
         data object RPL_ENDOFMOTD : Numeric(376)
         data object RPL_YOUREOPER : Numeric(381)
+        data class RPL_TIME(val time: String) : Numeric(391)
+
+        sealed class Error(errNum: Short) : Numeric(errNum) {
+            data class ERR_NEEDMOREPARAMS(val command: String, val message: String) : Error(461)
+            data class ERR_NONE(val message: String) : Error(0x53A1)
+        }
     }
 }

@@ -11,21 +11,36 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.toSet
+import javax.net.ssl.X509TrustManager
 
 class IrcClient private constructor(
-    val server: Server,
-    enableLogging: Boolean = false,
+    val server: Server
 ) {
     companion object Factory {
-        suspend fun connect(hostname: String, port: Int, enableLogging: Boolean = false): IrcClient {
+        suspend fun connect(
+            hostname: String,
+            port: Int,
+            enableLogging: Boolean = false,
+        ): IrcClient {
+            // todo - where should this scope be managed?
             val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
             val server = Connection(hostname, port, scope, enableLogging).connect()
-            return IrcClient(server, enableLogging)
+            return IrcClient(server)
+        }
+
+        suspend fun secureConnect(
+            hostname: String,
+            port: Int,
+            enableLogging: Boolean = false,
+            trustManager: X509TrustManager? = null,
+        ): IrcClient {
+            val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+            val server = Connection(hostname, port, scope, enableLogging, secure = true).connect(trustManager)
+            return IrcClient(server)
         }
     }
 
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-
     val user = User()
 
     /**
@@ -41,7 +56,6 @@ class IrcClient private constructor(
     suspend fun topic(channel: IRCChannel) = topic(channel.chanName)
     suspend fun lusers() = queueMessage(ClientMessage.LUsers)
     suspend fun version() = queueMessage(ClientMessage.Version)
-
     suspend fun fetchChannels() = server.fetchChannels()
 
     /**

@@ -5,7 +5,15 @@
     <import class="ch.qos.logback.classic.encoder.PatternLayoutEncoder"/>
     <import class="ch.qos.logback.core.ConsoleAppender"/>
     <include resource="logback-base.xml"/>
+    <logger name="com.shr4pnel.ferretirc.InspIRCdSecureTests" level="trace" additivity="false">
+        <appender-ref ref="SHUTUPINSPIRCD"/>
+        <appender-ref ref="TESTFILE"/>
+    </logger>
     <logger name="com.shr4pnel" level="trace" additivity="false">
+        <appender-ref ref="STDOUT"/>
+        <appender-ref ref="TESTFILE"/>
+    </logger>
+    <logger name="javax.net.ssl" level="trace" additivity="false">
         <appender-ref ref="STDOUT"/>
         <appender-ref ref="TESTFILE"/>
     </logger>

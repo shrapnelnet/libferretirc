@@ -50,13 +50,14 @@ class IrcClient private constructor(
     suspend fun queueMessage(message: ClientMessage) = server.outgoingMessages.send(message)
     suspend fun join(channel: String) = queueMessage(ClientMessage.Join(channel))
     suspend fun quit(reason: String) = queueMessage(ClientMessage.Quit(reason))
-    suspend fun part(channels: List<String>) = queueMessage(ClientMessage.Part(channels))
-    suspend fun part(channel: String) = queueMessage(ClientMessage.Part(listOf(channel)))
+    suspend fun part(channels: List<String>, reason: String = "") = queueMessage(ClientMessage.Part(channels, reason))
+    suspend fun part(channel: String, reason: String = "") = queueMessage(ClientMessage.Part(listOf(channel), reason))
     suspend fun topic(channel: String) = queueMessage(ClientMessage.Topic(channel))
     suspend fun topic(channel: IRCChannel) = topic(channel.chanName)
     suspend fun lusers() = queueMessage(ClientMessage.LUsers)
     suspend fun version() = queueMessage(ClientMessage.Version)
     suspend fun fetchChannels() = server.fetchChannels()
+    suspend fun time(server: String?) = queueMessage(ClientMessage.Time(server))
 
     /**
      * Send a message to the IRC server writer

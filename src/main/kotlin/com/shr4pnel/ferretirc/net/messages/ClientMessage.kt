@@ -123,14 +123,17 @@ sealed class ClientMessage(val strName: String) {
             get() = reason
     }
 
-    class Part(channels: kotlin.collections.List<String>) : ClientMessage("PART") {
+    class Part(channels: kotlin.collections.List<String>, val reason: String) : ClientMessage("PART") {
         val strChannels = listOf(channels.joinToString(","))
 
         override val params: kotlin.collections.List<String>
             get() = strChannels
+
+        override val trailing: String
+            get() = reason
     }
 
-    class Stats(val query: Char) : ClientMessage("STATS") {
+    class Stats(val query: Char = ' ') : ClientMessage("STATS") {
         override val params: kotlin.collections.List<String>
             get() = listOf(query.toString())
     }
@@ -145,4 +148,9 @@ sealed class ClientMessage(val strName: String) {
 
     object LUsers : ClientMessage("LUSERS")
     object Version : ClientMessage("VERSION")
+
+    class Time(val server: String?) : ClientMessage("TIME") {
+        override val params: kotlin.collections.List<String>
+            get() = if (server.isNullOrEmpty()) super.params else listOf(server)
+    }
 }

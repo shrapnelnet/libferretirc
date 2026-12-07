@@ -58,6 +58,8 @@ class IrcClient private constructor(
     suspend fun version() = queueMessage(ClientMessage.Version)
     suspend fun fetchChannels() = server.fetchChannels()
     suspend fun time(server: String?) = queueMessage(ClientMessage.Time(server))
+    suspend fun help(topic: String?) = queueMessage(ClientMessage.Help(topic))
+    suspend fun info() = queueMessage(ClientMessage.Info)
 
     /**
      * Send a message to the IRC server writer

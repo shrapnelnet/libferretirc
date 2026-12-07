@@ -151,7 +151,9 @@ class MessageParser(val incoming: Channel<String>, enableLogging: Boolean = fals
                     VERSION(351),
                     NAMREPLY(353),
                     ENDOFNAMES(366),
+                    INFO(371),
                     MOTD(372),
+                    ENDOFINFO(374),
                     MOTDSTART(375),
                     ENDOFMOTD(376),
                     YOUREOPER(381),
@@ -212,7 +214,9 @@ class MessageParser(val incoming: Channel<String>, enableLogging: Boolean = fals
                         RPL.VERSION -> RPL_VERSION(parameters.toString())
                         RPL.NAMREPLY -> RPL_NAMREPLY(parameters.toString())
                         RPL.ENDOFNAMES -> RPL_ENDOFNAMES
+                        RPL.INFO -> RPL_INFO(getTrailingParameterString())
                         RPL.MOTD -> RPL_MOTD(getTrailingParameterString().removePrefix("- "))
+                        RPL.ENDOFINFO -> RPL_ENDOFINFO
                         RPL.MOTDSTART -> RPL_MOTDSTART
                         RPL.ENDOFMOTD -> RPL_ENDOFMOTD
                         RPL.YOUREOPER -> RPL_YOUREOPER

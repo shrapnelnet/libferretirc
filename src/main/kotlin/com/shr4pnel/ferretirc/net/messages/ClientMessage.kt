@@ -92,9 +92,7 @@ sealed class ClientMessage(val strName: String) {
             get() = listOf(name, password)
     }
 
-    object Die : ClientMessage("DIE")
 
-    object List : ClientMessage("LIST")
 
     class Join(val channel: String) : ClientMessage("JOIN") {
         override val params: kotlin.collections.List<String>
@@ -146,11 +144,19 @@ sealed class ClientMessage(val strName: String) {
             get() = topic
     }
 
-    object LUsers : ClientMessage("LUSERS")
-    object Version : ClientMessage("VERSION")
-
     class Time(val server: String?) : ClientMessage("TIME") {
         override val params: kotlin.collections.List<String>
             get() = if (server.isNullOrEmpty()) super.params else listOf(server)
     }
+
+    class Help(val topic: String?) : ClientMessage("HELP") {
+        override val params: kotlin.collections.List<String>
+            get() = if (topic.isNullOrEmpty()) super.params else listOf(topic)
+    }
+
+    object LUsers : ClientMessage("LUSERS")
+    object Version : ClientMessage("VERSION")
+    object Info : ClientMessage("HELP")
+    object Die : ClientMessage("DIE")
+    object List : ClientMessage("LIST")
 }

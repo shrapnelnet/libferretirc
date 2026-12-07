@@ -46,11 +46,8 @@ class Server(
         writer.start()
     }
 
-    @PublishedApi
-    internal val msgBuffer: SharedFlow<ServerMessage> = reader.sharedMessageBuffer
-
-    @PublishedApi
-    internal val outgoingMessages: Channel<ClientMessage> = writer.outgoingMessages
+    val msgBuffer: SharedFlow<ServerMessage> = reader.sharedMessageBuffer
+    val outgoingMessages: Channel<ClientMessage> = writer.outgoingMessages
 
     init {
         listen()

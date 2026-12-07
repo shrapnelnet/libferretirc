@@ -10,7 +10,7 @@ plugins {
 }
 
 group = "com.shr4pnel"
-version = "0.1.5-https"
+version = "0.1.5-buffers"
 val artifactid = "libferretirc"
 
 val ktorVersion = "3.6.1"

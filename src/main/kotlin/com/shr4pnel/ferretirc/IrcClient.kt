@@ -87,8 +87,11 @@ class IrcClient private constructor(
      * @see com.shr4pnel.ferretirc.irc.Server.waitForNext
      * @see com.shr4pnel.ferretirc.net.messages.ServerMessage
      */
-    suspend inline fun <reified T : ServerMessage> waitForNext(noinline predicate: (T) -> Boolean = { true }): T =
-        server.waitForNext(T::class, predicate)
+    suspend inline fun <reified T : ServerMessage> waitForNext(
+        timeoutMillis: Long = 5000,
+        noinline predicate: (T) -> Boolean = { true },
+    ): T =
+        server.waitForNext(T::class, predicate, timeoutMillis)
 
     /**
      * Queue a client message, and wait for the next server message meeting condition (predicate)
@@ -97,8 +100,9 @@ class IrcClient private constructor(
      */
     suspend inline fun <reified T : ServerMessage> queueMessageAndWaitForNext(
         message: ClientMessage,
+        timeoutMillis: Long = 5000,
         noinline predicate: (T) -> Boolean = { true },
-    ): T = server.waitForNext(T::class, predicate) { queueMessage(message) }
+    ): T = server.waitForNext(T::class, predicate, timeoutMillis) { queueMessage(message) }
 
     /**
      * Create a subscription to the server message buffer, after performing an action
@@ -108,8 +112,9 @@ class IrcClient private constructor(
      */
     suspend inline fun <reified T : ServerMessage> waitForNextMessageAfterAction(
         noinline predicate: (T) -> Boolean = { true },
+        timeoutMillis: Long = 5000,
         noinline action: suspend () -> Unit,
-    ): T = server.waitForNext(T::class, predicate) { action() }
+    ): T = server.waitForNext(T::class, predicate, timeoutMillis) { action() }
 
     // todo - capability negotiation here
     suspend fun register(
@@ -132,7 +137,7 @@ class IrcClient private constructor(
             else
                 add(ClientMessage.User(nick, nick))
         }.toTypedArray()
-        waitForNextMessageAfterAction<ServerMessage.Cap.LS> { queueMessages(*capNegotiationMessages) }
+        waitForNextMessageAfterAction<ServerMessage.Cap.LS>(timeoutMillis = 15000) { queueMessages(*capNegotiationMessages) }
         val capabilities = server.capabilities.toSet()
         val capabilityString = buildString {
             for (cap in capabilities) {

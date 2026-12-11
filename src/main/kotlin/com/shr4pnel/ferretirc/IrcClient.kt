@@ -15,20 +15,35 @@ import kotlinx.coroutines.flow.toSet
 import javax.net.ssl.X509TrustManager
 
 class IrcClient private constructor(
-    val server: Server
+    val server: Server,
+    val scope: CoroutineScope
 ) {
     companion object Factory {
+        /**
+         * Create an IRC client and connect over plaintext
+         * @param hostname Server hostname e.g. example.com
+         * @param port Server port, e.g. 6697
+         * @param enableLogging should logs be created?
+         * @return A connected and JOINed insecure IRC client
+         */
         suspend fun connect(
             hostname: String,
             port: Int,
             enableLogging: Boolean = false,
         ): IrcClient {
-            // todo - where should this scope be managed?
             val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
             val server = Connection(hostname, port, scope, enableLogging).connect()
-            return IrcClient(server)
+            return IrcClient(server, scope)
         }
 
+        /**
+         * Create an IRC client and connect over TLS
+         * @param hostname Server hostname e.g. example.com
+         * @param port Server port, e.g. 6697
+         * @param enableLogging should logs be created?
+         * @param trustManager An optional trust manager used to inject trusted certificates used for tests
+         * @return A connected and JOINed secure IRC client
+         */
         suspend fun secureConnect(
             hostname: String,
             port: Int,
@@ -37,11 +52,10 @@ class IrcClient private constructor(
         ): IrcClient {
             val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
             val server = Connection(hostname, port, scope, enableLogging, secure = true).connect(trustManager)
-            return IrcClient(server)
+            return IrcClient(server, scope)
         }
     }
 
-    val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     val user = User()
 
     /**

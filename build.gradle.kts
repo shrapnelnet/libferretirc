@@ -36,11 +36,7 @@ dependencies {
 }
 
 kotlin {
-    jvmToolchain(25)
-    compilerOptions {
-        jvmTarget = JvmTarget.JVM_17
-        freeCompilerArgs.add("-Xjdk-release=17")
-    }
+    jvmToolchain(17)
 }
 
 java {

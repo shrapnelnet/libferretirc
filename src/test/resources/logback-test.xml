@@ -5,6 +5,32 @@
     <import class="ch.qos.logback.classic.encoder.PatternLayoutEncoder"/>
     <import class="ch.qos.logback.core.ConsoleAppender"/>
     <include resource="logback-base.xml"/>
+    <appender name="STDOUT" class="ConsoleAppender">
+        <filter class="ThresholdFilter">
+            <level>${STDOUT_LEVEL:-trace}</level>
+        </filter>
+        <encoder class="PatternLayoutEncoder">
+            <pattern>%d{ss.SSS} %highlightext(%level) %green(%-14.14(%threadconvert(%t))) %magenta(%-32.32logger) %boldwhiteext(%msg) %n</pattern>
+        </encoder>
+    </appender>
+    <appender name="TESTFILE" class="FileAppender">
+        <filter class="ThresholdFilter">
+            <level>${STDOUT_LEVEL:-trace}</level>
+        </filter>
+        <append>false</append>
+        <file>src/test/resources/logs/libferretirc.test.log</file>
+        <encoder class="PatternLayoutEncoder">
+            <pattern>%d{HH:mm:ss.SSS} %t/%level %logger %msg%n</pattern>
+        </encoder>
+    </appender>
+    <appender name="SHUTUPINSPIRCD" class="ConsoleAppender">
+        <filter class="ThresholdFilter">
+            <level>${STDOUT_LEVEL:-trace}</level>
+        </filter>
+        <encoder class="PatternLayoutEncoder">
+            <pattern>%d{ss.SSS} %highlightext(%level) %green(%-14.14(%threadconvert(%t))) %magenta(%-32.32logger) %boldwhiteext(%deverbose(%msg)) %n</pattern>
+        </encoder>
+    </appender>
     <logger name="com.shr4pnel.ferretirc.InspIRCdSecureTests" level="trace" additivity="false">
         <appender-ref ref="SHUTUPINSPIRCD"/>
         <appender-ref ref="TESTFILE"/>

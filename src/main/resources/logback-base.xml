@@ -15,34 +15,16 @@
     <conversionRule conversionWord="deverbose" class="InspIRCdVerbosityDecreaser" />
     <appender name="STDOUT" class="ConsoleAppender">
         <filter class="ThresholdFilter">
-            <level>${STDOUT_LEVEL:-debug}</level>
+            <level>${STDOUT_LEVEL:-info}</level>
         </filter>
         <encoder class="PatternLayoutEncoder">
             <pattern>%d{ss.SSS} %highlightext(%level) %green(%-14.14(%threadconvert(%t))) %magenta(%-32.32logger) %boldwhiteext(%msg) %n</pattern>
-        </encoder>
-    </appender>
-    <appender name="SHUTUPINSPIRCD" class="ConsoleAppender">
-        <filter class="ThresholdFilter">
-            <level>${STDOUT_LEVEL:-trace}</level>
-        </filter>
-        <encoder class="PatternLayoutEncoder">
-            <pattern>%d{ss.SSS} %highlightext(%level) %green(%-14.14(%threadconvert(%t))) %magenta(%-32.32logger) %boldwhiteext(%deverbose(%msg)) %n</pattern>
         </encoder>
     </appender>
     <appender name="FILE" class="FileAppender">
         <file>src/test/resources/logs/libferretirc.log</file>
         <immediateFlush>true</immediateFlush>
         <append>false</append>
-        <encoder class="PatternLayoutEncoder">
-            <pattern>%d{HH:mm:ss.SSS} %t/%level %logger %msg%n</pattern>
-        </encoder>
-    </appender>
-    <appender name="TESTFILE" class="FileAppender">
-        <filter class="ThresholdFilter">
-            <level>${STDOUT_LEVEL:-trace}</level>
-        </filter>
-        <append>false</append>
-        <file>src/test/resources/logs/libferretirc.test.log</file>
         <encoder class="PatternLayoutEncoder">
             <pattern>%d{HH:mm:ss.SSS} %t/%level %logger %msg%n</pattern>
         </encoder>

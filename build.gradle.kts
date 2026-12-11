@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "com.shr4pnel"
-version = "0.1.5-timeouts"
+version = "0.1.6"
 val artifactid = "libferretirc"
 
 val ktorVersion = "3.6.1"

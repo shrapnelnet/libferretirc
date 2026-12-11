@@ -28,7 +28,7 @@ class Server(
     private val _features = MutableStateFlow<List<ISupportFeature>>(emptyList())
     val features: StateFlow<List<ISupportFeature>> = _features.asStateFlow()
 
-    private val _capabilities = Channel<Capabilities>()
+    private val _capabilities = Channel<Capability>()
     val capabilities = _capabilities.receiveAsFlow()
 
     /** Backing field for channels storing the current state of visible channels */
@@ -116,7 +116,7 @@ class Server(
                     CapabilityNegotiator.getSupportedCapabilities(msg).forEach {
                         _capabilities.send(it)
                     }
-                    if (!msg.moreCapabilitiesToParse)
+                    if (!msg.multiline)
                         _capabilities.close()
                 }
                 is ServerMessage.Cap.NEW -> {

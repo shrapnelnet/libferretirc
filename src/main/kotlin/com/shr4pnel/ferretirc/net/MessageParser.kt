@@ -65,7 +65,13 @@ class MessageParser(val incoming: Channel<String>, enableLogging: Boolean = fals
                         "JOIN" -> Join(getTrailingParameterString())
                         "CAP" -> {
                             when (val subcommand = getNonTrailingParameters().last()) {
-                                "LS" -> Cap.LS(getTrailingParameters(), getNonTrailingParameters().last() == "*")
+                                "*" -> {
+                                    if (getNonTrailingParameters()[1] == "LS")
+                                        Cap.LS(getTrailingParameters(), multiline = true)
+                                    else
+                                        Cap.LIST(getTrailingParameters(), multiline = true)
+                                }
+                                "LS" -> Cap.LS(getTrailingParameters(), multiline = false)
                                 "LIST" -> Cap.LIST(getTrailingParameters(), multiline = false)
                                 "ACK" -> Cap.ACK(getTrailingParameters())
                                 "NEW" -> Cap.NEW(getTrailingParameters())

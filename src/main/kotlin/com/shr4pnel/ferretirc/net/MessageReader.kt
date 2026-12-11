@@ -32,7 +32,7 @@ class MessageReader(val receiveChannel: ByteReadChannel, val scope: CoroutineSco
     fun start() {
         scope.launch {
             while (true) {
-                val line = receiveChannel.readLineStrict() ?: break // >:( no LineEnding option for just CRLF? charlatans...
+                val line = receiveChannel.readLineStrict() ?: break
                 incomingMessages.send(line) // send raw messages to parser
             }
         }

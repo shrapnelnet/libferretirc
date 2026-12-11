@@ -1,9 +1,13 @@
 package com.shr4pnel.ferretirc.net.messages
 
+import com.shr4pnel.ferretirc.irc.v3.MessageTag
+
 /**
  * Sealed class hierarchy representing messages the server may send to the client
  */
 sealed class ServerMessage {
+    var tagSet: Set<MessageTag> = emptySet()
+
     sealed class Cap : ServerMessage() {
         data class LS(val capabilities: List<String>, val multiline: Boolean) : Cap()
         data class ACK(val capabilities: List<String>) : Cap()
@@ -12,6 +16,7 @@ sealed class ServerMessage {
         data class LIST(val capabilities: List<String>, val multiline: Boolean) : Cap()
         data class NAK(val capabilities: List<String>) : Cap()
     }
+
     data class Pong(val token: String? = null) : ServerMessage()
     data class Mode(val operatorName: String, val pMask: String) : ServerMessage()
     data class PrivMsg(val targets: List<String>, val message: String) : ServerMessage()

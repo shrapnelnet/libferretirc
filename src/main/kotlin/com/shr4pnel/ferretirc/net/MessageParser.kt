@@ -4,11 +4,11 @@ import com.shr4pnel.ferretirc.irc.v3.MessageTag
 import com.shr4pnel.ferretirc.net.messages.ServerMessage
 import com.shr4pnel.ferretirc.net.messages.ServerMessage.*
 import com.shr4pnel.ferretirc.net.messages.ServerMessage.Numeric.*
+import com.shr4pnel.ferretirc.net.messages.ServerMessage.Numeric.Error.*
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.github.oshai.kotlinlogging.slf4j.logger
 import kotlinx.coroutines.channels.Channel
 import org.slf4j.helpers.NOPLogger
-import com.shr4pnel.ferretirc.net.messages.ServerMessage.Numeric.Error as E
 
 class MessageParser(val incoming: Channel<String>, val enableLogging: Boolean = false) {
     val incomingParsedMessages = Channel<ServerMessage>()
@@ -88,7 +88,7 @@ class MessageParser(val incoming: Channel<String>, val enableLogging: Boolean = 
                         }
 
                         "PING" -> Ping(getTrailingParameterString())
-                        "ERROR" -> Error(getTrailingParameterString())
+                        "ERROR" -> ServerMessage.Error(getTrailingParameterString())
                         "PART" -> Part(getNonTrailingParameters())
                         else -> UNIMPLEMENTED("$command ${getTrailingParameterString()}")
                     }
@@ -179,7 +179,51 @@ class MessageParser(val incoming: Channel<String>, val enableLogging: Boolean = 
                     ENDOFMOTD(376),
                     YOUREOPER(381),
                     TIME(391),
+                    UNKNOWNERROR(400),
+                    NOSUCHNICK(401),
+                    NOSUCHSERVER(402),
+                    NOSUCHCHANNEL(403),
+                    CANNOTSENDTOCHAN(404),
+                    TOOMANYCHANNELS(405),
+                    WASNOSUCHNICK(406),
+                    NOORIGIN(409),
+                    NORECIPIENT(411),
+                    NOTEXTTOSEND(412),
+                    INPUTTOOLONG(417),
+                    UNKNOWNCOMMAND(421),
+                    NOMOTD(422),
+                    NONICKNAMEGIVEN(431),
+                    ERRONEUSNICKNAME(432),
+                    NICKNAMEINUSE(433),
+                    NICKCOLLISION(436),
+                    USERNOTINCHANNEL(441),
+                    NOTONCHANNEL(442),
+                    USERONCHANNEL(443),
+                    NOTREGISTERED(451),
                     NEEDMOREPARAMS(461),
+                    ALREADYREGISTERED(462),
+                    PASSWDMISMATCH(464),
+                    YOUREBANNEDCREEP(465),
+                    CHANNELISFULL(471),
+                    UNKNOWNMODE(472),
+                    INVITEONLYCHAN(473),
+                    BANNEDFROMCHAN(474),
+                    BADCHANNELKEY(475),
+                    BADCHANMASK(476),
+                    NOPRIVILEGES(481),
+                    CHANOPRIVSNEEDED(482),
+                    CANTKILLSERVER(483),
+                    NOOPERHOST(491),
+                    UMODEUNKNOWNFLAG(501),
+                    USERSDONTMATCH(502),
+                    HELPNOTFOUND(524),
+                    INVALIDKEY(525),
+                    NOPRIVS(723),
+                    NICKLOCKED(902),
+                    SASLFAIL(904),
+                    SASLTOOLONG(905),
+                    SASLABORTED(906),
+                    SASLALREADY(907),
                     NONE(0xbeef), ;
 
                     companion object {
@@ -242,7 +286,51 @@ class MessageParser(val incoming: Channel<String>, val enableLogging: Boolean = 
                         RPL.ENDOFMOTD -> RPL_ENDOFMOTD
                         RPL.YOUREOPER -> RPL_YOUREOPER
                         RPL.TIME -> RPL_TIME(getTrailingParameterString())
-                        RPL.NEEDMOREPARAMS -> E.ERR_NEEDMOREPARAMS(getNonTrailingParameters().last(), getTrailingParameterString())
+                        RPL.UNKNOWNERROR -> ERR_UNKNOWNERROR(getNonTrailingParameters().first(), getTrailingParameterString())
+                        RPL.NOSUCHNICK -> ERR_NOSUCHNICK(getNonTrailingParameters().first(), getTrailingParameterString())
+                        RPL.NOSUCHSERVER -> ERR_NOSUCHSERVER(getNonTrailingParameters().first(), getTrailingParameterString())
+                        RPL.NOSUCHCHANNEL -> ERR_NOSUCHCHANNEL(getNonTrailingParameters().first(), getTrailingParameterString())
+                        RPL.CANNOTSENDTOCHAN -> ERR_CANNOTSENDTOCHAN(getNonTrailingParameters().first(), getTrailingParameterString())
+                        RPL.TOOMANYCHANNELS -> ERR_TOOMANYCHANNELS(getNonTrailingParameters().first(), getTrailingParameterString())
+                        RPL.WASNOSUCHNICK -> ERR_WASNOSUCHNICK(getNonTrailingParameters().first(), getTrailingParameterString())
+                        RPL.NOORIGIN -> ERR_NOORIGIN(getTrailingParameterString())
+                        RPL.NORECIPIENT -> ERR_NORECIPIENT
+                        RPL.NOTEXTTOSEND -> ERR_NOTEXTTOSEND
+                        RPL.INPUTTOOLONG -> ERR_INPUTTOOLONG
+                        RPL.UNKNOWNCOMMAND -> ERR_UNKNOWNCOMMAND(getNonTrailingParameters().first(), getTrailingParameterString())
+                        RPL.NOMOTD -> ERR_NOMOTD
+                        RPL.NONICKNAMEGIVEN -> ERR_NONICKNAMEGIVEN
+                        RPL.ERRONEUSNICKNAME -> ERR_ERRONEUSNICKNAME(getNonTrailingParameters().first(), getTrailingParameterString())
+                        RPL.NICKNAMEINUSE -> ERR_NICKNAMEINUSE(getNonTrailingParameters().first(), getTrailingParameterString())
+                        RPL.NICKCOLLISION -> ERR_NICKCOLLISION(getNonTrailingParameters().first(), getTrailingParameterString())
+                        RPL.USERNOTINCHANNEL -> ERR_USERNOTINCHANNEL(getNonTrailingParameters().first(), getNonTrailingParameters()[1], getTrailingParameterString())
+                        RPL.NOTONCHANNEL -> ERR_NOTONCHANNEL(getNonTrailingParameters().first(), getTrailingParameterString())
+                        RPL.USERONCHANNEL -> ERR_USERONCHANNEL(getNonTrailingParameters().first(), getNonTrailingParameters()[1])
+                        RPL.NOTREGISTERED -> ERR_NOTREGISTERED
+                        RPL.NEEDMOREPARAMS -> ERR_NEEDMOREPARAMS(getNonTrailingParameters().last(), getTrailingParameterString())
+                        RPL.ALREADYREGISTERED -> ERR_ALREADYREGISTERED
+                        RPL.PASSWDMISMATCH -> ERR_PASSWDMISMATCH
+                        RPL.YOUREBANNEDCREEP -> ERR_YOUREBANNEDCREEP
+                        RPL.CHANNELISFULL -> ERR_CHANNELISFULL(getNonTrailingParameters().first(), getTrailingParameterString())
+                        RPL.UNKNOWNMODE -> ERR_UNKNOWNMODE(getNonTrailingParameters().first())
+                        RPL.INVITEONLYCHAN -> ERR_INVITEONLYCHAN(getNonTrailingParameters().first())
+                        RPL.BANNEDFROMCHAN -> ERR_BANNEDFROMCHAN(getNonTrailingParameters().first())
+                        RPL.BADCHANNELKEY -> ERR_BADCHANNELKEY(getNonTrailingParameters().first())
+                        RPL.BADCHANMASK -> ERR_BADCHANMASK(getNonTrailingParameters().first())
+                        RPL.NOPRIVILEGES -> ERR_NOPRIVILEGES
+                        RPL.CHANOPRIVSNEEDED -> ERR_CHANOPRIVSNEEDED(getNonTrailingParameters().first())
+                        RPL.CANTKILLSERVER -> ERR_CANTKILLSERVER
+                        RPL.NOOPERHOST -> ERR_NOOPERHOST
+                        RPL.UMODEUNKNOWNFLAG -> ERR_UMODEUNKNOWNFLAG
+                        RPL.USERSDONTMATCH -> ERR_USERSDONTMATCH
+                        RPL.HELPNOTFOUND -> ERR_HELPNOTFOUND(getNonTrailingParameters().first())
+                        RPL.INVALIDKEY -> ERR_INVALIDKEY(getNonTrailingParameters().first())
+                        RPL.NOPRIVS -> ERR_NOPRIVS(getNonTrailingParameters().first())
+                        RPL.NICKLOCKED -> ERR_NICKLOCKED
+                        RPL.SASLFAIL -> ERR_SASLFAIL
+                        RPL.SASLTOOLONG -> ERR_SASLTOOLONG
+                        RPL.SASLABORTED -> ERR_SASLABORTED
+                        RPL.SASLALREADY -> ERR_SASLALREADY
                         RPL.NONE -> UNIMPLEMENTED(parameters.toString())
                     }
                     if (tags != null) {

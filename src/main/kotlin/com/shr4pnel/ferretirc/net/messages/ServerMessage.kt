@@ -5,8 +5,12 @@ package com.shr4pnel.ferretirc.net.messages
  */
 sealed class ServerMessage {
     sealed class Cap : ServerMessage() {
-        data class LS(val capabilities: List<String>, val moreCapabilitiesToParse: Boolean) : Cap()
+        data class LS(val capabilities: List<String>, val multiline: Boolean) : Cap()
         data class ACK(val capabilities: List<String>) : Cap()
+        data class NEW(val capabilities: List<String>) : Cap()
+        data class DEL(val deletedCap: String) : Cap()
+        data class LIST(val capabilities: List<String>, val multiline: Boolean) : Cap()
+        data class NAK(val capabilities: List<String>) : Cap()
     }
     data class Pong(val token: String? = null) : ServerMessage()
     data class Mode(val operatorName: String, val pMask: String) : ServerMessage()

@@ -119,6 +119,16 @@ class Server(
                     if (!msg.moreCapabilitiesToParse)
                         _capabilities.close()
                 }
+                is ServerMessage.Cap.NEW -> {
+                    logger.info { "[S->C] New capabilities advertised: ${msg.capabilities}" }
+                    val newCaps = buildString { CapabilityNegotiator.getNewCapabilities(msg).forEach { append("$it ") } }
+                    if (newCaps.isEmpty())
+                        return@collect
+                    outgoingMessages.send(ClientMessage.Cap.REQ(newCaps))
+                }
+                is ServerMessage.Cap.DEL -> {
+                    logger.warn { "NOOP: Server requested deletion of capabilities: ${msg.deletedCap}" }
+                }
                 else -> {}
             }
         }

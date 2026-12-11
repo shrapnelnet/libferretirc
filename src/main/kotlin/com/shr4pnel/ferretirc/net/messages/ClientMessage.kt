@@ -8,8 +8,14 @@ import com.shr4pnel.ferretirc.irc.IRCChannel
 sealed class ClientMessage(val strName: String) {
     fun toWire() = "${toWireIntermediate()}\r\n".encodeToByteArray()
 
+    // Parameters following the command string (subcommand)
     protected open val params = emptyList<String>()
+
+    // Parameters following the end of the subcommand (trailing parameters)
     protected open val trailing: String? = null
+
+    // Possible errors to expect when dispatching a message
+    protected open val errorBundle: Set<ServerMessage.Numeric.Error>? = null
 
     fun toWireIntermediate(): String = buildString {
         append(strName)

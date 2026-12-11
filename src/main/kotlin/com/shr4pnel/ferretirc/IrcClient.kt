@@ -9,6 +9,7 @@ import com.shr4pnel.ferretirc.net.messages.ServerMessage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.toSet
 import javax.net.ssl.X509TrustManager
@@ -117,6 +118,11 @@ class IrcClient private constructor(
     ): T = server.waitForNext(T::class, predicate, timeoutMillis) { action() }
 
     // todo - capability negotiation here
+
+    /**
+     * Register to an IRC server, blocking until RPL WELCOME is received
+     * @throws TimeoutCancellationException on failing to register
+     */
     suspend fun register(
         nick: String,
         realName: String? = null,
@@ -137,6 +143,7 @@ class IrcClient private constructor(
             else
                 add(ClientMessage.User(nick, nick))
         }.toTypedArray()
+        // Slow servers can take a long time to respond with their capabilities and need more lenient timeouts. todo gracefully handle timeouts here
         waitForNextMessageAfterAction<ServerMessage.Cap.LS>(timeoutMillis = 15000) { queueMessages(*capNegotiationMessages) }
         val capabilities = server.capabilities.toSet()
         val capabilityString = buildString {

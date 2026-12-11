@@ -1,6 +1,6 @@
 package com.shr4pnel.ferretirc.irc
 
-import com.shr4pnel.ferretirc.irc.v3.Capabilities
+import com.shr4pnel.ferretirc.irc.v3.Capability
 import com.shr4pnel.ferretirc.irc.v3.CapabilityNegotiator
 import com.shr4pnel.ferretirc.net.MessageReader
 import com.shr4pnel.ferretirc.net.MessageWriter
@@ -53,34 +53,6 @@ class Server(
         listen()
     }
 
-    private companion object {
-        fun parseISupportFeature(msg: Numeric.RPL_ISUPPORT): List<ISupportFeature> {
-            val mutableFeatures = mutableListOf<ISupportFeature>()
-            msg.keypairs.forEach {
-                if (it.contains("=")) {
-                    val split = it.split("=")
-                    val key = split.first().uppercase()
-                    val value = split.last()
-
-                    val feature = when (key) {
-                        "ACCEPT" -> ISupportFeature.ACCEPT(value.toInt())
-                        "AWAYLEN" -> ISupportFeature.AWAYLEN(value.toInt())
-                        "BOT" -> ISupportFeature.BOT(value.single())
-                        "CALLERID" -> ISupportFeature.CALLERID(value.single())
-                        "CASEMAPPING" -> ISupportFeature.CASEMAPPING(value)
-                        "MAXNICKLEN" -> ISupportFeature.MAXNICKLEN(value.toInt())
-                        "CHARSET" -> ISupportFeature.CHARSET(value)
-                        else -> null
-                    }
-
-                    if (feature != null)
-                        mutableFeatures.add(feature)
-                }
-            }
-            return mutableFeatures.toList()
-        }
-    }
-
     suspend fun fetchChannels(timeoutMillis: Long = 5000): List<IRCChannel> {
         logger.debug { "Fetching IRC channels" }
         val buffer = mutableListOf<IRCChannel>()
@@ -102,7 +74,7 @@ class Server(
         msgBuffer.collect { msg ->
             when (msg) {
                 is Numeric.RPL_ISUPPORT -> {
-                    val feats = parseISupportFeature(msg)
+                    val feats = ISupportFeature.iSupportMessageAsFeatureSet(msg)
                     _features.value += feats
                     feats.forEach { logger.debug { "Parsed ISUPPORT: $it" } }
                 }
@@ -112,7 +84,7 @@ class Server(
                     scope.launch { outgoingMessages.send(pong) }
                 }
                 is ServerMessage.Cap.LS -> {
-                    logger.info { "[C] Capabilities advertised: ${msg.capabilities}" }
+                    logger.info { "[S->C] Capability advertised: ${msg.capabilities}" }
                     CapabilityNegotiator.getSupportedCapabilities(msg).forEach {
                         _capabilities.send(it)
                     }

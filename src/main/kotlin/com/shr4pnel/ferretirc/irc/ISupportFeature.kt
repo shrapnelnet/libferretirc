@@ -1,5 +1,7 @@
 package com.shr4pnel.ferretirc.irc
 
+import com.shr4pnel.ferretirc.net.messages.ServerMessage.Numeric.RPL_ISUPPORT
+
 sealed class ISupportFeature(key: String) {
     // Descriptions sourced from https://defs.ircdocs.horse/defs/isupport.html CC0 1.0
 
@@ -23,4 +25,40 @@ sealed class ISupportFeature(key: String) {
 
     /** deprecated but still commonly sent by IRCDs */
     data class CHARSET(val charset: String) : ISupportFeature("CHARSET")
+
+    data class USERLEN(val max: Int) : ISupportFeature("USERLEN")
+    data class TOPICLEN(val max: Int) : ISupportFeature("")
+
+    companion object {
+        private const val HAS_ARG = "="
+
+        private fun stringAsFeature(feature: String): ISupportFeature? {
+            return if (feature.contains(HAS_ARG)) {
+                [val featureKey, val featureValue] = feature.split("=", limit = 2)
+                when (featureKey) {
+                    "ACCEPT" -> ACCEPT(featureValue.toInt())
+                    "AWAYLEN" -> AWAYLEN(featureValue.toInt())
+                    "BOT" -> BOT(featureValue.single())
+                    "CALLERID" -> CALLERID(featureValue.single())
+                    "CASEMAPPING" -> CASEMAPPING(featureValue)
+                    "MAXNICKLEN" -> MAXNICKLEN(featureValue.toInt())
+                    "CHARSET" -> CHARSET(featureValue)
+                    else -> null
+                }
+            } else {
+                null
+            }
+        }
+
+        fun iSupportMessageAsFeatureSet(iSupport: RPL_ISUPPORT) : Set<ISupportFeature> {
+            val featureSet = mutableSetOf<ISupportFeature>()
+            for (token in iSupport.keypairs) {
+                val feature = stringAsFeature(token)
+                if (feature != null) {
+                    featureSet.add(feature)
+                }
+            }
+            return featureSet.toSet()
+        }
+    }
 }

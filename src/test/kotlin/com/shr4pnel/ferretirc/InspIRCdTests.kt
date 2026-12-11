@@ -83,7 +83,7 @@ class InspIRCdTests {
             runBlocking {
                 logger.info { "Killing inspIRCd server" }
                 inspircdImage.close()
-                val log = File("src/test/resources/logs/inspircd.log")
+                val log = File("src/test/resources/logs/inspircd.log").also { it.createNewFile() }
                 val cleanedLog = log.readText().replace(stripANSIPattern, "")
                 log.writeText(cleanedLog)
             }

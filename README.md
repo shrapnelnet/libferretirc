@@ -3,7 +3,7 @@
 [libferretirc](https://git.shr4pnel.com/observer/-/packages/maven/com.shr4pnel:libferretirc/0.1.6) v0.1.6
 
 ___
-![https://git.shr4pnel.com/observer/-/packages/maven/com.shr4pnel:libferretirc/0.1.6](https://img.shields.io/badge/com.shr4pnel.ferretirc-0.1.6-blue?style=plastic&logo=gitea&logoSize=auto&labelColor=232232&color=red)
+![https://git.shr4pnel.com/observer/-/packages/maven/com.shr4pnel:libferretirc/0.1.6](https://img.shields.io/badge/com.shr4pnel.libferretirc-0.1.6-blue?style=plastic&logo=gitea&logoSize=auto&labelColor=232232&color=red) ![https://central.sonatype.com/artifact/com.shr4pnel/libferretirc/overview](https://img.shields.io/badge/maven%20central-0.1.6-blue?style=plastic&logo=apachemaven&logoColor=red&logoSize=auto&labelColor=232232&color=red)
 
 An asynchronous, Kotlin based library for communication with IRC servers.
 

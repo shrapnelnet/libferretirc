@@ -1,6 +1,6 @@
 # FerretIRC - Client Library
 
-[libferretirc](https://git.shr4pnel.com/observer/-/packages/maven/com.shr4pnel:libferretirc/0.1.5) v0.1.5
+[libferretirc](https://git.shr4pnel.com/observer/-/packages/maven/com.shr4pnel:libferretirc/0.1.6) v0.1.6
 
 ___
 
@@ -8,7 +8,7 @@ An asynchronous, Kotlin based library for communication with IRC servers.
 
 FerretIRC is actively in development, so some features have not yet been implemented. I am aiming for [RFC 2812](https://www.rfc-editor.org/info/rfc2812/) compliance, whilst also adopting modern standards created by server vendors as defined in [ircdocs](https://modern.ircdocs.horse/). 
 
-Right now, it's in an experimental state. It can connect to a server without TLS, negotiate capabilities and send/receive over 80 IRC messages and Numerics. See the below table for specific information on supported IRC features.
+Right now, it's in an experimental state. It can connect to a server with/without TLS, negotiate capabilities and send/receive hundreds of IRC messages and numerics. See the below table for specific information on supported IRC features.
 
 libferretirc exposes a subscription based API which developers can use to manipulate and access a sealed hierarchy of IRC messages in a race-free and atomic manner that preserves message ordering across coroutines and collectors.
 
@@ -29,7 +29,7 @@ Use the gradle wrapper to start the test task, e.g.:
 
 
 ## IRC Feature Support
-###### (in progress)
+###### (in progress) - not updated for 0.1.6 yet
 
 ### Messages
 

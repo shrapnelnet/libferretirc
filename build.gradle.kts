@@ -2,7 +2,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     kotlin("jvm") version "2.5.0"
-    id("org.jetbrains.dokka") version "2.2.0"
+    id("org.jetbrains.dokka") version "2.3.1"
     id("com.vanniktech.maven.publish") version "0.37.0"
     signing
 }
@@ -26,6 +26,7 @@ dependencies {
     testImplementation("org.testcontainers:testcontainers-junit-jupiter:$testContainersVersion")
     testImplementation("org.testcontainers:testcontainers:$testContainersVersion")
     testImplementation("com.squareup.okhttp3:okhttp-tls:$okhttpVersion")
+    implementation("org.jetbrains.kotlin:kotlin-reflect:2.5.0")
     implementation("io.ktor:ktor-client-core:$ktorVersion")
     implementation("io.ktor:ktor-client-cio:$ktorVersion")
     implementation("io.ktor:ktor-network:$ktorVersion")
@@ -50,7 +51,7 @@ tasks.test {
     testLogging.showStandardStreams = true
     val logDir = layout.projectDirectory.dir("src/test/resources/logs").toString()
     systemProperty("TEST_LOG_DIR", logDir)
-    systemProperty("javax.net.debug", "ssl")
+//    systemProperty("javax.net.debug", "ssl")
     environment(
         "FERRETIRC_INSPIRCD_MODULES",
         layout.projectDirectory

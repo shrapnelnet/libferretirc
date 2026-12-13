@@ -142,12 +142,11 @@ sealed class ClientMessage(val strName: String) {
     }
 
     // TODO RPL_ISUPPORT REQUIREMENTS IN FUN EG LINELEN STATUSMSG - ALSO ADD FUCKING STUPID STATUSMSG & SUPPORT FOR MASKS. FUCK ME
-    class PrivMsg(val target: IRCChannel, val message: String) : ClientMessage("PRIVMSG") {
+    class PrivMsg(val target: String, val message: String) : ClientMessage("PRIVMSG") {
+        constructor(target: IRCChannel, message: String) : this(target.chanName, message)
+
         override val params: kotlin.collections.List<String>
-            get() =
-                listOf(
-                    target.chanName,
-                )
+            get() = listOf(target)
 
         override val trailing: String
             get() = message

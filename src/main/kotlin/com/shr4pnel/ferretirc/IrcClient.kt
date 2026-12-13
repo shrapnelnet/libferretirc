@@ -1,5 +1,7 @@
 package com.shr4pnel.ferretirc
 
+import com.shr4pnel.ferretirc.irc.ClientMessageResponseException
+import com.shr4pnel.ferretirc.irc.ClientMessageTimeoutException
 import com.shr4pnel.ferretirc.irc.IRCChannel
 import com.shr4pnel.ferretirc.irc.Server
 import com.shr4pnel.ferretirc.irc.User
@@ -95,41 +97,28 @@ class IrcClient private constructor(
     }
 
     /**
-     * Return the next Server Message meeting given condition "predicate"
-     * @param predicate A function to filter a message based on its parameters
-     * @param T A ServerMessage inheritor
-     * @return An instance of ServerMessage
-     * @see com.shr4pnel.ferretirc.irc.Server.waitForNext
-     * @see com.shr4pnel.ferretirc.net.messages.ServerMessage
-     */
-    suspend inline fun <reified T : ServerMessage> waitForNext(
-        timeoutMillis: Long = 5000,
-        noinline predicate: (T) -> Boolean = { true },
-    ): T =
-        server.waitForNext(T::class, predicate, timeoutMillis)
-
-    /**
-     * Queue a client message, and wait for the next server message meeting condition (predicate)
-     * @param predicate A function to filter a message based on its parameters
-     * @see com.shr4pnel.ferretirc.IrcClient.waitForNext
+     * Queue a client message, and wait for the next server message of type T
+     * @throws ClientMessageResponseException If a related ERR is received instead of the expected response
+     * @throws ClientMessageTimeoutException If no message of type T or a related error appears in the flow past the specified timeoutmillis
      */
     suspend inline fun <reified T : ServerMessage> queueMessageAndWaitForNext(
         message: ClientMessage,
         timeoutMillis: Long = 5000,
-        noinline predicate: (T) -> Boolean = { true },
-    ): T = server.waitForNext(T::class, predicate, timeoutMillis) { queueMessage(message) }
+    ): T = server.waitForNextOrError(T::class, message, timeoutMillis).getOrThrow()
 
     /**
-     * Create a subscription to the server message buffer, after performing an action
+     * Create a subscription to the server message buffer, after performing an action.
+     *
+     * This does not catch error numerics - use queueMessageAndWaitForNext for that
      * @param predicate A function to filter the message buffer flow
      * @param action A function to execute after message buffer flow collection has begun
-     * @see com.shr4pnel.ferretirc.IrcClient.waitForNext
+     * @throws ClientMessageTimeoutException If T didn't appear in the flow during the specified timeout
      */
     suspend inline fun <reified T : ServerMessage> waitForNextMessageAfterAction(
         noinline predicate: (T) -> Boolean = { true },
         timeoutMillis: Long = 5000,
         noinline action: suspend () -> Unit,
-    ): T = server.waitForNext(T::class, predicate, timeoutMillis) { action() }
+    ): T = server.waitForNext(T::class, predicate, timeoutMillis) { action() }.getOrThrow()
 
     // todo - capability negotiation here
 

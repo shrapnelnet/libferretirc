@@ -109,23 +109,64 @@ class Server(
     fun fetchFeatures() {
     }
 
+    /**
+     * @throws ClientMessageTimeoutException If no matching server message is found in the flow before timeout
+     */
     suspend fun <T : ServerMessage> waitForNext(
-        kClass: KClass<T>,
+        incomingMessageClass: KClass<T>,
         predicate: (T) -> Boolean = { true },
         timeoutMillis: Long = 5000,
         onSubscribedLambda: suspend () -> Unit = {},
-    ): T {
+    ): Result<T> {
         try {
             return withTimeout(timeoutMillis) {
-                msgBuffer
-                    .onSubscription { onSubscribedLambda() } // this is usually a call to queueMessage
-                    .filter { kClass.isInstance(it) }
-                    .map { kClass.cast(it) }
-                    .first(predicate)
+                Result.success(
+                    msgBuffer
+                        .onSubscription { onSubscribedLambda() } // this is usually a call to queueMessage
+                        .filter { incomingMessageClass.isInstance(it) }
+                        .map { incomingMessageClass.cast(it) }
+                        .first(predicate),
+                )
             }
         } catch (e: TimeoutCancellationException) {
-            logger.error { "Timed out while waiting to receive ${kClass.simpleName} message" }
-            throw e
+            logger.error { "Timed out while waiting to receive ${incomingMessageClass.simpleName} message after $timeoutMillis ms" }
+            return Result.failure(ClientMessageTimeoutException(e))
+        }
+    }
+
+    /**
+     * Return the next server message matching T after dispatching outgoingMessage
+     * @param T The type of message to wait for
+     * @param incomingMessageClass The class of the message to wait for
+     * @param outgoingMessage The message to dispatch before waiting for incomingMessageClass/T
+     */
+    suspend fun <T : ServerMessage> waitForNextOrError(
+        incomingMessageClass: KClass<T>,
+        outgoingMessage: ClientMessage,
+        timeoutMillis: Long = 5000,
+    ): Result<T> {
+        try {
+            val setOfPotentialErrors = outgoingMessage.errorBundle
+            // for timeoutMillis ms:
+            return withTimeout(timeoutMillis) {
+                msgBuffer
+                    // Dispatch outgoing message before beginning to map message buffer
+                    .onSubscription { outgoingMessages.send(outgoingMessage) } // this is usually a call to queueMessage
+                    .mapNotNull { message ->
+                        return@mapNotNull if (incomingMessageClass.isInstance(message)) {
+                            // if the message being parsed is an instance of T, it has been found successfully:
+                            Result.success(incomingMessageClass.cast(message))
+                        } else if (message::class in setOfPotentialErrors) {
+                            // if the message being parsed is referenced by outgoingMessage.errorBundle, the outgoingMessage has failed
+                            Result.failure(ClientMessageResponseException(incomingMessageClass, message))
+                        } else {
+                            null
+                        }
+                    }.first()
+            }
+        } catch (e: TimeoutCancellationException) {
+            logger.warn { "Didn't receive expected ${incomingMessageClass.simpleName} message in $timeoutMillis ms" }
+            return Result.failure(ClientMessageTimeoutException(e))
         }
     }
 }

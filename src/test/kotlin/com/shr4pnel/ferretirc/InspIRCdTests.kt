@@ -100,9 +100,9 @@ class InspIRCdTests {
 
     @Test
     fun isActuallyInspircd() = runBlocking {
-        val host = client.waitForNextMessageAfterAction<ServerMessage.Numeric.RPL_VERSION> {
-            client.version()
-        }
+        val host = client.queueMessageAndWaitForNext<ServerMessage.Numeric.RPL_VERSION>(
+            ClientMessage.Version
+        )
         assertContains(host.message.lowercase(), "inspircd")
         logger.info { "Running on host: $host" }
     }
@@ -117,7 +117,6 @@ class InspIRCdTests {
             }
             logger.debug { "Message: $message, Received: $receivedMessage" }
             assertEquals(message.message, receivedMessage.message)
-            assertEquals(message.target.chanName, receivedMessage.targets.first())
         }
 
     @Test

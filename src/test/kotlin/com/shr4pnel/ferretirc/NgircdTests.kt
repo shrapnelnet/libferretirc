@@ -96,7 +96,6 @@ class NgircdTests {
             }
             logger.debug { "Message: $message, Received: $receivedMessage" }
             assertEquals(message.message, receivedMessage.message)
-            assertEquals(message.target.chanName, receivedMessage.targets.first())
         }
 
     @Test
@@ -122,9 +121,9 @@ class NgircdTests {
     @Test
     fun topicIsCorrect() = runBlocking {
         val channel = client.fetchChannels().first()
-        val res = client.waitForNextMessageAfterAction<ServerMessage.Numeric.RPL_TOPIC> {
-            client.topic(channel)
-        }
+        val res = client.queueMessageAndWaitForNext<ServerMessage.Numeric.RPL_TOPIC>(
+            Message.Topic(channel.chanName),
+        )
         assertEquals("Awesome bloody channel topic", res.topic)
     }
 

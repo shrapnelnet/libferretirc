@@ -20,7 +20,7 @@ class MessageParser(val incoming: Channel<String>, val enableLogging: Boolean = 
         private lateinit var command: Command
         private val logger = if (enableLogging) KotlinLogging.logger {} else KotlinLogging.logger(NOPLogger.NOP_LOGGER)
 
-        abstract class Command(open val command: String, open val parameters: List<String>, open val tags: Set<MessageTag>?) {
+        abstract class Command(open val command: String, open val parameters: List<String>, open val tags: Set<MessageTag>?, open val prefix: String?) {
             abstract fun toServerMessage(): ServerMessage
 
             fun getTrailingParameterIndex(): Int {
@@ -43,17 +43,29 @@ class MessageParser(val incoming: Channel<String>, val enableLogging: Boolean = 
                     .removePrefix(":")
 
             fun getNonTrailingParameters() = getNonTrailingParameterString().split(" ")
+
             fun setTag(message: ServerMessage, tags: Set<MessageTag>) {
                 message.tagSet = tags
             }
 
-            class NamedCommand(override val command: String, override val parameters: List<String>, override val tags: Set<MessageTag>?) : Command(command, parameters, tags) {
+            fun setPrefix(message: ServerMessage, prefix: String?) {
+                if (!prefix.isNullOrEmpty()) {
+                    message.prefix = prefix
+                }
+            }
+
+            class NamedCommand(
+                override val command: String,
+                override val parameters: List<String>,
+                override val tags: Set<MessageTag>?,
+                override val prefix: String?,
+            ) : Command(command, parameters, tags, prefix) {
                 override fun toServerMessage(): ServerMessage {
                     val serverMessage = when (command.uppercase()) {
-                        "PONG" -> Pong(getTrailingParameterString().removePrefix(":"))
+                        "PONG" -> Pong(getTrailingParameterString())
                         "MODE" -> Mode(
-                            parameters.first(), // TODO MODE, CHANMODE, LOCALMODE
-                            parameters.last().removePrefix(":"),
+                            getNonTrailingParameters().first(), // TODO MODE, CHANMODE, LOCALMODE
+                            getTrailingParameterString(),
                         )
 
                         "NOTICE" -> Notice(
@@ -95,6 +107,7 @@ class MessageParser(val incoming: Channel<String>, val enableLogging: Boolean = 
                     if (tags != null) {
                         setTag(serverMessage, tags)
                     }
+                    setPrefix(serverMessage, prefix)
                     return serverMessage
                 }
             }
@@ -103,7 +116,8 @@ class MessageParser(val incoming: Channel<String>, val enableLogging: Boolean = 
                 override val command: String,
                 override val parameters: List<String>,
                 override val tags: Set<MessageTag>?,
-            ) : Command(command, parameters, tags) {
+                override val prefix: String?,
+            ) : Command(command, parameters, tags, prefix) {
                 private val rplLocalUserRegex = Regex("\\d+")
                 fun getLocalUserCurr(): Int {
                     val trailing = getTrailingParameterString()
@@ -336,6 +350,7 @@ class MessageParser(val incoming: Channel<String>, val enableLogging: Boolean = 
                     if (tags != null) {
                         setTag(numericServerMessage, tags)
                     }
+                    setPrefix(numericServerMessage, prefix)
                     return numericServerMessage
                 }
             }
@@ -371,9 +386,9 @@ class MessageParser(val incoming: Channel<String>, val enableLogging: Boolean = 
 
             // Check if command is a numeric (RPL/ERR) or named
             command = if (commandStr.toIntOrNull() == null) {
-                Command.NamedCommand(commandStr, tokens, parsedTags)
+                Command.NamedCommand(commandStr, tokens, parsedTags, prefix)
             } else {
-                Command.NumericCommand(commandStr, tokens, parsedTags)
+                Command.NumericCommand(commandStr, tokens, parsedTags, prefix)
             }
 
             return command.toServerMessage()
@@ -394,10 +409,13 @@ class MessageParser(val incoming: Channel<String>, val enableLogging: Boolean = 
                 logger.warn { "[S->C]: Left unparsed: $msg" }
                 continue
             } else {
-                if (parsed is Numeric)
-                    logger.debug { "[S->C]: Got ${"%03d".format(parsed.number)} $parsed" }
-                else
-                    logger.debug { "[S->C]: Got $parsed" }
+                if (parsed is Numeric.Error) {
+                    logger.warn { "[S->C]: Got error ${"%03d".format(parsed.number)} $parsed from ${parsed.prefix.orEmpty()}" }
+                } else if (parsed is Numeric) {
+                    logger.debug { "[S->C]: Got ${"%03d".format(parsed.number)} $parsed from ${parsed.prefix.orEmpty()}" }
+                } else {
+                    logger.debug { "[S->C]: Got $parsed from ${parsed.prefix.orEmpty()}" }
+                }
             }
             incomingParsedMessages.send(parsed)
         }

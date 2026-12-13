@@ -29,12 +29,10 @@ class MessageReader(val receiveChannel: ByteReadChannel, val scope: CoroutineSco
         }
     }
 
-    fun start() {
-        scope.launch {
-            while (true) {
-                val line = receiveChannel.readLineStrict() ?: break
-                incomingMessages.send(line) // send raw messages to parser
-            }
+    fun start() = scope.launch {
+        while (true) {
+            val line = receiveChannel.readLineStrict() ?: break
+            incomingMessages.send(line) // send raw messages to parser
         }
     }
 }

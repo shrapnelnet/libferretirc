@@ -6,6 +6,7 @@ import com.shr4pnel.ferretirc.irc.v3.MessageTag
  * Sealed class hierarchy representing messages the server may send to the client
  */
 sealed class ServerMessage {
+    var prefix: String? = null
     var tagSet: Set<MessageTag> = emptySet()
 
     sealed class Cap : ServerMessage() {
@@ -85,6 +86,7 @@ sealed class ServerMessage {
             data class ERR_TOOMANYCHANNELS(val chanName: String, val message: String) : Error(405)
             data class ERR_WASNOSUCHNICK(val nick: String, val message: String) : Error(406)
             data class ERR_NOORIGIN(val message: String) : Error(409)
+            data object ERR_INVALIDCAPCMD : Error(410)
             data object ERR_NORECIPIENT : Error(411)
             data object ERR_NOTEXTTOSEND : Error(412)
             data object ERR_INPUTTOOLONG : Error(417)

@@ -7,8 +7,6 @@ sealed class MessageTag {
     data class Time(val time: Instant) : MessageTag()
     data class CustomTag(val key: String, val value: Any?, val clientOnly: Boolean) : MessageTag()
 
-
-
     companion object {
         private val messageTagPattern = Regex("^@?(\\+?)([A-Za-z0-9-./]+)=?([^; \n\r]*)") // im cracked as hell
 

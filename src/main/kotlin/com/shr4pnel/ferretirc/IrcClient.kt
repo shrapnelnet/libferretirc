@@ -8,17 +8,21 @@ import com.shr4pnel.ferretirc.irc.User
 import com.shr4pnel.ferretirc.net.Connection
 import com.shr4pnel.ferretirc.net.messages.ClientMessage
 import com.shr4pnel.ferretirc.net.messages.ServerMessage
+import io.github.oshai.kotlinlogging.KotlinLogging
+import io.github.oshai.kotlinlogging.slf4j.logger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.toSet
+import org.slf4j.helpers.NOPLogger
 import javax.net.ssl.X509TrustManager
 
 class IrcClient private constructor(
     val server: Server,
-    val scope: CoroutineScope
+    val scope: CoroutineScope,
+    enableLogging: Boolean
 ) {
     companion object Factory {
         /**
@@ -35,7 +39,7 @@ class IrcClient private constructor(
         ): IrcClient {
             val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
             val server = Connection(hostname, port, scope, enableLogging).connect()
-            return IrcClient(server, scope)
+            return IrcClient(server, scope, enableLogging)
         }
 
         /**
@@ -54,10 +58,11 @@ class IrcClient private constructor(
         ): IrcClient {
             val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
             val server = Connection(hostname, port, scope, enableLogging, secure = true).connect(trustManager)
-            return IrcClient(server, scope)
+            return IrcClient(server, scope, enableLogging)
         }
     }
 
+    private val logger = if (enableLogging) KotlinLogging.logger {} else KotlinLogging.logger(NOPLogger.NOP_LOGGER)
     val user = User()
 
     /**
@@ -134,28 +139,45 @@ class IrcClient private constructor(
         val nick2 = "${nick}_"
         val nick3 = "${nick}__"
         val nick4 = "${nick}___"
-        val capNegotiationMessages = buildList {
-            if (!password.isNullOrEmpty())
-                add(ClientMessage.Pass(password))
+        if (!password.isNullOrEmpty())
+            queueMessage(ClientMessage.Pass(password))
 
-            add(ClientMessage.Cap.LS())
-            add(ClientMessage.Nick(nick))
-
+        try {
+            // Slow servers can take a long time to respond with their capabilities and need more lenient timeouts.
+            queueMessageAndWaitForNext<ServerMessage.Cap.LS>(
+                ClientMessage.Cap.LS(),
+                timeoutMillis = 15000,
+            )
+            queueMessage(ClientMessage.Nick(nick))
+        } catch (_: ClientMessageTimeoutException) {
+            logger.info { "Timed out during registration whilst waiting for server capabilities, assuming no support" }
+            queueMessage(ClientMessage.Nick(nick))
             if (!realName.isNullOrEmpty())
-                add(ClientMessage.User(nick, realName))
+                queueMessageAndWaitForNext<ServerMessage.Numeric.RPL_WELCOME>(
+                    ClientMessage.User(nick, realName),
+                )
             else
-                add(ClientMessage.User(nick, nick))
-        }.toTypedArray()
-        // Slow servers can take a long time to respond with their capabilities and need more lenient timeouts. todo gracefully handle timeouts here
-        waitForNextMessageAfterAction<ServerMessage.Cap.LS>(timeoutMillis = 15000) { queueMessages(*capNegotiationMessages) }
+                queueMessageAndWaitForNext<ServerMessage.Numeric.RPL_WELCOME>(
+                    ClientMessage.User(nick, nick),
+                )
+            return
+        }
+
+        if (!realName.isNullOrEmpty())
+            queueMessage(ClientMessage.User(nick, realName))
+        else
+            queueMessage(ClientMessage.User(nick, nick))
         val capabilities = server.capabilities.toSet()
         val capabilityString = buildString {
             for (cap in capabilities) {
                 append("${cap.name} ")
             }
         }
-        val requestParsedCaps = ClientMessage.Cap.REQ(capabilityString)
-        queueMessageAndWaitForNext<ServerMessage.Cap.ACK>(requestParsedCaps)
-        queueMessageAndWaitForNext<ServerMessage.Numeric.RPL_WELCOME>(ClientMessage.Cap.END())
+        queueMessageAndWaitForNext<ServerMessage.Cap.ACK>(
+            ClientMessage.Cap.REQ(capabilityString),
+        )
+        queueMessageAndWaitForNext<ServerMessage.Numeric.RPL_WELCOME>(
+            ClientMessage.Cap.END(),
+        )
     }
 }

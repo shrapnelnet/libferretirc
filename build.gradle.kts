@@ -38,6 +38,9 @@ dependencies {
 
 kotlin {
     jvmToolchain(17)
+    compilerOptions {
+        freeCompilerArgs.add("-XXLanguage:+UnnamedLocalVariables")
+    }
 }
 
 java {

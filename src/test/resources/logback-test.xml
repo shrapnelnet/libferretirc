@@ -7,7 +7,7 @@
     <include resource="logback-base.xml"/>
     <appender name="STDOUT" class="ConsoleAppender">
         <filter class="ThresholdFilter">
-            <level>${STDOUT_LEVEL:-trace}</level>
+            <level>${STDOUT_LEVEL:-debug}</level>
         </filter>
         <encoder class="PatternLayoutEncoder">
             <pattern>%d{ss.SSS} %highlightext(%level) %green(%-14.14(%threadconvert(%t))) %magenta(%-32.32logger) %boldwhiteext(%msg) %n</pattern>

@@ -68,8 +68,8 @@ class InspIRCdTests {
                 logger.info { "InspIRCd container is ready!" }
                 val port = inspircdImage.getMappedPort(6657)
                 val host = inspircdImage.host
-                client = IrcClient.connect(host, port, true)
-                guestUser = IrcClient.connect(host, port)
+                client = IrcClient.connect(host, port, enableLogging = true, rateLimit = false)
+                guestUser = IrcClient.connect(host, port, rateLimit = false)
                 client.register("shr4p", "Tyler Fullname", "password")
                 val default = client.fetchChannels().first()
                 client.join(default.chanName)

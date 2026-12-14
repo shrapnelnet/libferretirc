@@ -28,20 +28,28 @@ class Connection(
     /**
      * @param trustMan Optional trust manager needed for handshakes to pass during tests. null means platform default
      */
-    suspend fun connect(trustMan: X509TrustManager? = null): Server {
+    suspend fun connect(trustMan: X509TrustManager? = null, rateLimit: Boolean): Server {
         logger.info { "Attempting to connect to $hostname:$port" }
-        if (!secure) secure = hostname.startsWith("https") || hostname.startsWith("ircs")
         try {
             if (secure) {
                 logger.info { "Using TLS" }
-                logger.debug { "Trust infomation: ${trustMan?.acceptedIssuers.contentToString()}" }
+                if (trustMan != null)
+                    logger.debug { "Trust infomation: ${trustMan.acceptedIssuers.contentToString()}" }
+                // tls
                 return Server(
                     socketBuilder.connect(hostname, port).tls(scope.coroutineContext) { trustManager = trustMan },
                     scope,
                     enableLogging,
+                    rateLimit,
                 )
             }
-            return Server(socketBuilder.connect(hostname, port), scope, enableLogging)
+            // plaintext
+            return Server(
+                socketBuilder.connect(hostname, port),
+                scope,
+                enableLogging,
+                rateLimit,
+            )
         } catch (e: ConnectException) {
             logger.error { "Failed to connect to $hostname:$port" }
             throw e

@@ -44,8 +44,8 @@ class NgircdTests {
             runBlocking {
                 val port = ngircdImage.getMappedPort(6667)
                 val host = ngircdImage.host
-                client = IrcClient.connect(host, port, enableLogging = true)
-                guestUser = IrcClient.connect(host, port)
+                client = IrcClient.connect(host, port, enableLogging = true, rateLimit = false)
+                guestUser = IrcClient.connect(host, port, rateLimit = false)
                 client.register("shr4p", "Tyler Fullname")
                 guestUser.register("guest", "guest")
                 val default = client.fetchChannels().first()

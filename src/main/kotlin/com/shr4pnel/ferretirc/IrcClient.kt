@@ -36,9 +36,10 @@ class IrcClient private constructor(
             hostname: String,
             port: Int,
             enableLogging: Boolean = false,
+            rateLimit: Boolean = true,
         ): IrcClient {
             val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-            val server = Connection(hostname, port, scope, enableLogging).connect()
+            val server = Connection(hostname, port, scope, enableLogging).connect(rateLimit = rateLimit)
             return IrcClient(server, scope, enableLogging)
         }
 
@@ -55,9 +56,11 @@ class IrcClient private constructor(
             port: Int,
             enableLogging: Boolean = false,
             trustManager: X509TrustManager? = null,
+            rateLimit: Boolean = true,
         ): IrcClient {
             val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-            val server = Connection(hostname, port, scope, enableLogging, secure = true).connect(trustManager)
+            val server =
+                Connection(hostname, port, scope, enableLogging, secure = true).connect(trustManager, rateLimit)
             return IrcClient(server, scope, enableLogging)
         }
     }

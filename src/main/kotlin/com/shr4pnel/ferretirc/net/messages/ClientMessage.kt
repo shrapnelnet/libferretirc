@@ -20,6 +20,8 @@ sealed class ClientMessage(val strName: String) {
     // Possible errors to expect when dispatching a message
     abstract val errorBundle: Set<KClass<out Error>>
 
+    open val priority = false
+
     fun toWireIntermediate(): String = buildString {
         append(strName)
         params.forEach { append(" $it") }
@@ -68,6 +70,9 @@ sealed class ClientMessage(val strName: String) {
         class END : Cap() {
             override val params: kotlin.collections.List<String>
                 get() = listOf("END")
+
+            override val priority: Boolean
+                get() = true
         }
     }
 
@@ -168,6 +173,9 @@ sealed class ClientMessage(val strName: String) {
 
         override val errorBundle: Set<KClass<out Error>>
             get() = emptySet()
+
+        override val priority: Boolean
+            get() = true
     }
 
     class Quit(val reason: String) : ClientMessage("QUIT") {

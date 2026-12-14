@@ -121,8 +121,8 @@ class InspIRCdSecureTests {
                 logger.info { "InspIRCd secure container is ready!" }
                 val port = inspircdImage.getMappedPort(6697)
                 val host = inspircdImage.host
-                client = IrcClient.secureConnect(host, port, true, clientHandshakeCert.trustManager)
-                guestUser = IrcClient.secureConnect(host, port, false, clientHandshakeCert.trustManager)
+                client = IrcClient.secureConnect(host, port, true, clientHandshakeCert.trustManager, false)
+                guestUser = IrcClient.secureConnect(host, port, false, clientHandshakeCert.trustManager, false)
                 client.register("shr4p", "Tyler Fullname", "password")
                 val default = client.fetchChannels().first()
                 client.join(default.chanName)

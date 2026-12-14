@@ -21,6 +21,7 @@ class Server(
     socket: Socket,
     private val scope: CoroutineScope,
     enableLogging: Boolean = false,
+    rateLimit: Boolean,
 ) {
     @PublishedApi
     internal val logger = if (enableLogging) KotlinLogging.logger {} else KotlinLogging.logger(NOPLogger.NOP_LOGGER)
@@ -39,7 +40,7 @@ class Server(
     val users: StateFlow<List<User>> = _users.asStateFlow()
 
     private val reader = MessageReader(socket.openReadChannel(), scope, enableLogging)
-    private val writer = MessageWriter(socket.openWriteChannel(true), scope, enableLogging)
+    private val writer = MessageWriter(socket.openWriteChannel(true), scope, enableLogging, rateLimit)
 
     init {
         reader.start()

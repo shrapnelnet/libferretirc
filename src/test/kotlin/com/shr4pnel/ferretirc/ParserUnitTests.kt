@@ -1,17 +1,34 @@
 package com.shr4pnel.ferretirc
 
+import com.shr4pnel.ferretirc.irc.ISupportFeature
 import com.shr4pnel.ferretirc.net.MessageParser
 import com.shr4pnel.ferretirc.net.messages.ServerMessage
+import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
 
+/**
+ * Unit tests for testing the message parser without
+ */
+@Execution(ExecutionMode.CONCURRENT)
 class ParserUnitTests {
-    val inChannel = Channel<String>()
-    val parser = MessageParser(inChannel, true)
-    val outChannel = parser.incomingParsedMessages
+    private val logger = KotlinLogging.logger {}
+    private var inChannel = Channel<String>()
+    private var parser = MessageParser(inChannel, true)
+    private var outChannel = parser.incomingParsedMessages
+
+    @AfterEach
+    fun refreshParser() {
+        inChannel = Channel()
+        parser = MessageParser(inChannel, true)
+        outChannel = parser.incomingParsedMessages
+    }
 
     /**
      * Cap version 3.2 compliance test : are multiline LS handled as expected?

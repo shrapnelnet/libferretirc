@@ -27,26 +27,53 @@ sealed class ISupportFeature(key: String) {
     data class CHARSET(val charset: String) : ISupportFeature("CHARSET")
 
     data class USERLEN(val max: Int) : ISupportFeature("USERLEN")
-    data class TOPICLEN(val max: Int) : ISupportFeature("")
+    data class TOPICLEN(val max: Int) : ISupportFeature("TOPICLEN")
+    data class CHANLIMIT(val chanLimitMap: Map<Char, Int>) : ISupportFeature("CHANLIMIT") {
+        companion object {
+            fun createMap(combinedPrefixesAndLimit: String): Map<Char, Int> {
+                val chanLimitMap = mutableMapOf<Char, Int>()
+                if (combinedPrefixesAndLimit.isEmpty() || !combinedPrefixesAndLimit.contains(":")) {
+//                    logger.warn { "Malformed CHANLIMIT ISUPPORT token received, continuing" }
+                    return emptyMap()
+                }
+                // key-value pairs are split by ,
+                val splitEachKeyValuePair = combinedPrefixesAndLimit.split(",")
+                for (keyValuePair in splitEachKeyValuePair) {
+                    val splitEachPrefixAndLimit = keyValuePair.split(":")
+                    val prefixSet = splitEachPrefixAndLimit.first().toSet()
+                    val limit = splitEachPrefixAndLimit.last().toIntOrNull() ?: Int.MAX_VALUE
+                    for (prefix in prefixSet) {
+                        chanLimitMap[prefix] = limit
+                    }
+                }
+                return chanLimitMap.toMap()
+            }
+        }
+    }
 
     companion object {
+//        var enableLogging = false
+//        internal val logger = if (enableLogging) KotlinLogging.logger {} else KotlinLogging.logger(NOPLogger.NOP_LOGGER)
         private const val HAS_ARG = "="
 
-        private fun stringAsFeature(feature: String): ISupportFeature? {
+
+        private fun stringAsFeature(feature: String): Result<ISupportFeature> {
             return if (feature.contains(HAS_ARG)) {
                 [val featureKey, val featureValue] = feature.split("=", limit = 2)
                 when (featureKey) {
-                    "ACCEPT" -> ACCEPT(featureValue.toInt())
-                    "AWAYLEN" -> AWAYLEN(featureValue.toInt())
-                    "BOT" -> BOT(featureValue.single())
-                    "CALLERID" -> CALLERID(featureValue.single())
-                    "CASEMAPPING" -> CASEMAPPING(featureValue)
-                    "MAXNICKLEN" -> MAXNICKLEN(featureValue.toInt())
-                    "CHARSET" -> CHARSET(featureValue)
-                    else -> null
+                    "ACCEPT" -> Result.success(ACCEPT(featureValue.toInt()))
+                    "AWAYLEN" -> Result.success(AWAYLEN(featureValue.toInt()))
+                    "BOT" -> Result.success(BOT(featureValue.single()))
+                    "CALLERID" -> Result.success(CALLERID(featureValue.single()))
+                    "CASEMAPPING" -> Result.success(CASEMAPPING(featureValue))
+                    "MAXNICKLEN" -> Result.success(MAXNICKLEN(featureValue.toInt()))
+                    "CHARSET" -> Result.success(CHARSET(featureValue))
+                    "CHANLIMIT" -> Result.success(CHANLIMIT(CHANLIMIT.createMap(featureValue)))
+                    else -> Result.failure(IllegalArgumentException("No feature \"$featureKey\" is present"))
                 }
             } else {
-                null
+                // todo - NOARG RPL_ISUPPORT FEATS
+                Result.failure(IllegalArgumentException("NOARG RPL_ISUPPORT is in development"))
             }
         }
 
@@ -54,9 +81,10 @@ sealed class ISupportFeature(key: String) {
             val featureSet = mutableSetOf<ISupportFeature>()
             for (token in iSupport.keypairs) {
                 val feature = stringAsFeature(token)
-                if (feature != null) {
-                    featureSet.add(feature)
-                }
+                featureSet.add(feature.getOrElse {
+//                    logger.warn { "Encountered unrecognised ISupportFeature ${token}" }
+                    continue
+                })
             }
             return featureSet.toSet()
         }

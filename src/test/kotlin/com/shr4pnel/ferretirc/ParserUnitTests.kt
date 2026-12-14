@@ -59,4 +59,22 @@ class ParserUnitTests {
         assert(hopefullyMultiLineLIST.multiline)
         assert(!hopefullyNotMultiLineLIST.multiline)
     }
+
+    @Test
+    fun iSupportParsesCorrectly() = runBlocking {
+        val parserJob = launch { parser.start() }
+        inChannel.send("005 shr4p AWAYLEN=200 CASEMAPPING=ascii CHANLIMIT=#:20 CHANMODES=b,k,l,Pimnpst CHANNELLEN=60 CHANTYPES=# CHARSET=utf8 ELIST=CMNTU EXTBAN=, HOSTLEN=64 KEYLEN=30 KICKLEN=300 :are supported by this server")
+        val hopefullyISupport = outChannel.receive() as ServerMessage.Numeric.RPL_ISUPPORT
+        parserJob.cancelAndJoin()
+        val featureSet = ISupportFeature.iSupportMessageAsFeatureSet(hopefullyISupport)
+        featureSet.forEach {
+            when (it) {
+                is ISupportFeature.AWAYLEN -> assert(it.max == 200)
+                is ISupportFeature.CASEMAPPING -> assert(it.method == "ascii")
+                is ISupportFeature.CHANLIMIT -> assert(it.chanLimitMap['#'] == 20)
+                is ISupportFeature.CHARSET -> assert(it.charset == "utf8")
+                else -> logger.info { "Skipping $it" }
+            }
+        }
+    }
 }

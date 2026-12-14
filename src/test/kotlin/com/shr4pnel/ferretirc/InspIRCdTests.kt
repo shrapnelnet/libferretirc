@@ -122,7 +122,7 @@ class InspIRCdTests {
     @Test
     fun manyMessagesPreserveOrder() =
         runBlocking {
-            val channel = client.server.channels.value.first()
+            val channel = client.fetchChannels().first()
             val max = 100
 
             val messages = mutableListOf<ClientMessage.PrivMsg>()

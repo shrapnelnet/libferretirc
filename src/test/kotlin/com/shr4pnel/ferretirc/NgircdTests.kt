@@ -81,9 +81,7 @@ class NgircdTests {
 
     @Test
     fun listChannels() = runBlocking {
-        assert(
-            client.server.channels.value.isNotEmpty(),
-        )
+        assert(client.fetchChannels().isNotEmpty())
     }
 
     @Test

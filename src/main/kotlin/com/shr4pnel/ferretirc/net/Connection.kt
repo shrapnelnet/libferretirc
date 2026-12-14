@@ -11,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import org.slf4j.helpers.NOPLogger
 import java.io.EOFException
 import java.net.ConnectException
+import java.security.cert.CertificateException
 import javax.net.ssl.SSLException
 import javax.net.ssl.X509TrustManager
 
@@ -56,11 +57,14 @@ class Connection(
         } catch (e: SSLException) {
             logger.error { "Failed to negotiate TLS for $hostname:$port" }
             throw e
+        } catch (e: CertificateException) {
+            logger.error { "Validating TLS certificate for $hostname:$port failed" }
+            throw e
         } catch (e: IllegalArgumentException) {
             logger.error { "Failed to negotiate TLS for $hostname:$port" }
             throw e
         } catch (e: EOFException) {
-            logger.error { "Failed to negotiate TLS for $hostname:$port" }
+            logger.error { "Failed to negotiate TLS for $hostname:$port: Unexpectedly reached EOF" }
             throw e
         }
     }

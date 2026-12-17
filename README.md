@@ -22,7 +22,7 @@ libferretirc exposes a subscription based API which developers can use to manipu
 - Docker, Podman or alternative container runtime
 - See: https://java.testcontainers.org/supported_docker_environment/
 
-### Running Tests
+### Running Tests:
 
 Use the gradle wrapper to start the test task, e.g.:
 
@@ -30,26 +30,26 @@ Use the gradle wrapper to start the test task, e.g.:
 
 
 ## IRC Feature Support
-###### (in progress) - not updated for 0.1.6 yet
+###### (in progress)
 
 ### Messages
 
 
 | IRC Message    | Supported?   |                                                                                                       Note |
 |:---------------|--------------|-----------------------------------------------------------------------------------------------------------:|
-| `CAP`          | &TildeTilde; |                                       Supports capability negotiation, but not cap-notify, NAK, NEW or DEL |
+| `CAP`          | &check; |                                        |
 | `AUTHENTICATE` | &cross;      |                                                                                                            |
-| `PASS`         | &TildeTilde; |                                                           Works, no support for err numerics 461, 462, 464 |
-| `NICK`         | &TildeTilde; |                                                      Works, no support for err numerics 431, 432, 433, 436 |
-| `USER`         | &TildeTilde; |                                                                Works, no support for err numerics 461, 462 |
+| `PASS`         | &check; |                                                            |
+| `NICK`         | &check; |                                                       |
+| `USER`         | &check; |                                                                 |
 | `PING`         | &check;      |                                                                                                            |
 | `PONG`         | &check;      |                                                                                                            |
-| `OPER`         | &TildeTilde; |                                                   Missing error numeric handling for 461, 464, 491 and 381 |
+| `OPER`         | &check; |                                                    |
 | `QUIT`         | &check;      |                                                                                                            |
 | `ERROR`        | &check;      |                                                                                                            |
 | `JOIN`         | &TildeTilde; | No support for channel modes or error numerics. See: [ircdocs](https://modern.ircdocs.horse/#join-message) |
-| `PART`         | &TildeTilde; |                                                           Missing error numeric handling for 461, 403, 442 |
-| `TOPIC`        | &TildeTilde; |                                                                Missing error numeric handling for 461, 403 |
+| `PART`         | &check; |                                                            |
+| `TOPIC`        | &check; |                                                                 |
 | `NAMES`        | &cross;      |                                                                                                            |
 | `LIST`         | &cross;      |                                                                                                            |
 | `INVITE`       | &cross;      |                                                                                                            |
@@ -65,7 +65,7 @@ Use the gradle wrapper to start the test task, e.g.:
 | `INFO`         | &cross;      |                                                                                                            |
 | `MODE`         | &cross;      |                                   Only the server message and its numerics are recognised, but not parsed. |
 | `PRIVMSG`      | &TildeTilde; |                                                                                Needs mask support, working |
-| `NOTICE`       | &cross;      |                                                                                                            |
+| `NOTICE`       | &check;      |                                                                                                            |
 | `WHO`          | &cross;      |                                                                                                            |
 | `WHOIS`        | &cross;      |                                                                                                            |
 | `WHOWAS`       | &cross;      |                                                                                                            |

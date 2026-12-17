@@ -86,16 +86,7 @@ class IrcClient private constructor(
     suspend fun help(topic: String?) = queueMessage(ClientMessage.Help(topic))
     suspend fun info() = queueMessage(ClientMessage.Info)
 
-    /**
-     * Send a message to the IRC server writer
-     * This is asynchronous and ordered
-     * @param messages The client messages to send to the server
-     */
-    suspend fun queueMessages(vararg messages: ClientMessage) {
-        messages.forEach {
-            server.outgoingMessages.send(it)
-        }
-    }
+
 
     /**
      * Close the coroutine scope controlling listeners, readers, writers etc

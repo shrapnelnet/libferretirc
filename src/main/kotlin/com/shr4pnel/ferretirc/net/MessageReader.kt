@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import org.slf4j.helpers.NOPLogger
 
-class MessageReader(val receiveChannel: ByteReadChannel, val scope: CoroutineScope, enableLogging: Boolean = false) {
+internal class MessageReader(val receiveChannel: ByteReadChannel, val scope: CoroutineScope, enableLogging: Boolean = false) {
     val incomingMessages = Channel<String>(Channel.BUFFERED)
     private val messageBuffer = MutableSharedFlow<ServerMessage>(0, 64)
     val sharedMessageBuffer = messageBuffer.asSharedFlow()

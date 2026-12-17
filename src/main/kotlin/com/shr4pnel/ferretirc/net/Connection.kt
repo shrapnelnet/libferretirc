@@ -15,7 +15,7 @@ import java.security.cert.CertificateException
 import javax.net.ssl.SSLException
 import javax.net.ssl.X509TrustManager
 
-class Connection(
+internal class Connection(
     val hostname: String,
     val port: Int,
     val scope: CoroutineScope,

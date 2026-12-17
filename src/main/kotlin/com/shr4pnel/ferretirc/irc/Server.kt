@@ -7,6 +7,7 @@ import com.shr4pnel.ferretirc.net.MessageWriter
 import com.shr4pnel.ferretirc.net.messages.ClientMessage
 import com.shr4pnel.ferretirc.net.messages.ServerMessage
 import com.shr4pnel.ferretirc.net.messages.ServerMessage.Numeric
+import io.github.oshai.kotlinlogging.KLogger
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.github.oshai.kotlinlogging.slf4j.logger
 import io.ktor.network.sockets.*
@@ -17,27 +18,31 @@ import org.slf4j.helpers.NOPLogger
 import kotlin.reflect.KClass
 import kotlin.reflect.cast
 
-class Server(
+public class Server(
     socket: Socket,
     private val scope: CoroutineScope,
     enableLogging: Boolean = false,
     rateLimit: Boolean,
 ) {
     @PublishedApi
-    internal val logger = if (enableLogging) KotlinLogging.logger {} else KotlinLogging.logger(NOPLogger.NOP_LOGGER)
+    internal val logger: KLogger = if (enableLogging)
+        KotlinLogging.logger {}
+    else
+        KotlinLogging.logger(NOPLogger.NOP_LOGGER)
 
     private val _features = MutableStateFlow<List<ISupportFeature>>(emptyList())
-    val features: StateFlow<List<ISupportFeature>> = _features.asStateFlow()
+    public val features: StateFlow<List<ISupportFeature>> = _features.asStateFlow()
 
     private val _capabilities = Channel<Capability>()
-    val capabilities = _capabilities.receiveAsFlow()
+    public val capabilities: Flow<Capability> = _capabilities.receiveAsFlow()
 
     /** Backing field for channels storing the current state of visible channels */
     private val _channels = MutableStateFlow<List<IRCChannel>>(emptyList())
-    val channels: StateFlow<List<IRCChannel>> = _channels.asStateFlow()
+    public val channels: StateFlow<List<IRCChannel>> = _channels.asStateFlow()
 
-    private val _users = MutableStateFlow<List<User>>(emptyList())
-    val users: StateFlow<List<User>> = _users.asStateFlow()
+    // todo - implement properly!
+//    private val _users = MutableStateFlow<List<User>>(emptyList())
+//    val users: StateFlow<List<User>> = _users.asStateFlow()
 
     private val reader = MessageReader(socket.openReadChannel(), scope, enableLogging)
     private val writer = MessageWriter(socket.openWriteChannel(true), scope, enableLogging, rateLimit)
@@ -47,14 +52,14 @@ class Server(
         writer.start()
     }
 
-    val msgBuffer: SharedFlow<ServerMessage> = reader.sharedMessageBuffer
-    val outgoingMessages: Channel<ClientMessage> = writer.outgoingMessages
+    internal val msgBuffer: SharedFlow<ServerMessage> = reader.sharedMessageBuffer
+    internal val outgoingMessages: Channel<ClientMessage> = writer.outgoingMessages
 
     init {
         listen()
     }
 
-    suspend fun fetchChannels(timeoutMillis: Long = 5000): List<IRCChannel> {
+    internal suspend fun fetchChannels(timeoutMillis: Long = 5000): List<IRCChannel> {
         logger.debug { "Fetching IRC channels" }
         val buffer = mutableListOf<IRCChannel>()
         msgBuffer
@@ -107,13 +112,12 @@ class Server(
         }
     }
 
-    fun fetchFeatures() {
-    }
-
     /**
+     * todo - i dont want this to be public so a better solution is needed for tests waiting for PRIVMSG
+     * todo - from other users
      * @throws ClientMessageTimeoutException If no matching server message is found in the flow before timeout
      */
-    suspend fun <T : ServerMessage> waitForNext(
+    public suspend fun <T : ServerMessage> waitForNext(
         incomingMessageClass: KClass<T>,
         predicate: (T) -> Boolean = { true },
         timeoutMillis: Long = 5000,
@@ -141,7 +145,7 @@ class Server(
      * @param incomingMessageClass The class of the message to wait for
      * @param outgoingMessage The message to dispatch before waiting for incomingMessageClass/T
      */
-    suspend fun <T : ServerMessage> waitForNextOrError(
+    public suspend fun <T : ServerMessage> waitForNextOrError(
         incomingMessageClass: KClass<T>,
         outgoingMessage: ClientMessage,
         timeoutMillis: Long = 5000,

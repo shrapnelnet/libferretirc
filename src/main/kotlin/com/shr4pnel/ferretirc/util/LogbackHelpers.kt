@@ -19,19 +19,19 @@ private fun center(severity: String, width: Int = 7): String {
 }
 
 /** 8 bit ANSI codes (logback uses 3/4 bit which isn't always equivalent) */
-object Codes {
-    const val SET_DEFAULT_COLOR = ANSI.ESC_START + ANSI.RESET + ANSI.DEFAULT_FG + ANSI.ESC_END
-    const val FG_START = ANSI.ESC_START + "38;5;"
-    const val FG_BOLD_START = ANSI.ESC_START + ANSI.BOLD + "38;5;"
-    const val BG_START = ANSI.ESC_START + "48;5;"
-    const val RED = "196"
-    const val BLACK = "16"
-    const val BLUE = "26"
-    const val GREEN = "34"
-    const val ORANGE = "208"
-    const val DIMMED_WHITE = "250"
-    const val WHITE = "255"
-    const val UNSET = ""
+public object Codes {
+    public const val SET_DEFAULT_COLOR: String = ANSI.ESC_START + ANSI.RESET + ANSI.DEFAULT_FG + ANSI.ESC_END
+    public const val FG_START: String = ANSI.ESC_START + "38;5;"
+    public const val FG_BOLD_START: String = ANSI.ESC_START + ANSI.BOLD + "38;5;"
+    public const val BG_START: String = ANSI.ESC_START + "48;5;"
+    public const val RED: String = "196"
+    public const val BLACK: String = "16"
+    public const val BLUE: String = "26"
+    public const val GREEN: String = "34"
+    public const val ORANGE: String = "208"
+    public const val DIMMED_WHITE: String = "250"
+    public const val WHITE: String = "255"
+    public const val UNSET: String = ""
 }
 
 /**
@@ -44,8 +44,8 @@ object Codes {
  * @see HighlightingCompositeConverterExt
  * @see CompositeConverter
  */
-abstract class ForegroundBackgroundCompositeConverter<E : ILoggingEvent> : ForegroundCompositeConverterBase<E>() {
-    override fun transform(event: E, `in`: String) = buildString {
+public abstract class ForegroundBackgroundCompositeConverter<E : ILoggingEvent> : ForegroundCompositeConverterBase<E>() {
+    override fun transform(event: E, `in`: String): String = buildString {
         val fg = getForegroundColorCode(event)
         val bg = getBackgroundColourCode(event)
         val severity = center(`in`.trim())
@@ -63,7 +63,7 @@ abstract class ForegroundBackgroundCompositeConverter<E : ILoggingEvent> : Foreg
         append(Codes.SET_DEFAULT_COLOR)
     }
 
-    abstract fun getBackgroundColourCode(event: ILoggingEvent): String
+    public abstract fun getBackgroundColourCode(event: ILoggingEvent): String
 }
 
 /**
@@ -73,8 +73,8 @@ abstract class ForegroundBackgroundCompositeConverter<E : ILoggingEvent> : Foreg
  *
  * Adapted from [shuwada/logback-custom-color](https://github.com/shuwada/logback-custom-color)
  */
-class HighlightingCompositeConverterExt : ForegroundBackgroundCompositeConverter<ILoggingEvent>() {
-    override fun getForegroundColorCode(event: ILoggingEvent) = when (event.level) {
+public class HighlightingCompositeConverterExt : ForegroundBackgroundCompositeConverter<ILoggingEvent>() {
+    override fun getForegroundColorCode(event: ILoggingEvent): String = when (event.level) {
         Level.TRACE -> Codes.WHITE
         Level.DEBUG -> Codes.WHITE
         Level.WARN -> Codes.WHITE
@@ -83,7 +83,7 @@ class HighlightingCompositeConverterExt : ForegroundBackgroundCompositeConverter
         else -> Codes.UNSET
     }
 
-    override fun getBackgroundColourCode(event: ILoggingEvent) = when (event.level) {
+    override fun getBackgroundColourCode(event: ILoggingEvent): String = when (event.level) {
         Level.TRACE -> Codes.BLACK
         Level.DEBUG -> Codes.GREEN
         Level.WARN -> Codes.ORANGE
@@ -96,7 +96,7 @@ class HighlightingCompositeConverterExt : ForegroundBackgroundCompositeConverter
 /**
  * Converter rule which pulls out the last string of the thread split by spaces
  */
-class ThreadConverter<E> : CompositeConverter<E>() {
+public class ThreadConverter<E> : CompositeConverter<E>() {
     override fun transform(event: E, `in`: String): String {
         if (`in`.contains("docker-java-stream"))
             return "docker-testcon"
@@ -104,15 +104,15 @@ class ThreadConverter<E> : CompositeConverter<E>() {
     }
 }
 
-class InspIRCdVerbosityDecreaser<E> : CompositeConverter<E>() {
+public class InspIRCdVerbosityDecreaser<E> : CompositeConverter<E>() {
     private val pattern = Regex("STDOUT:.+\\d{2} \\w+: ")
-    override fun transform(event: E, `in`: String) = `in`.replace(pattern, "")
+    override fun transform(event: E, `in`: String): String = `in`.replace(pattern, "")
 }
 
 /**
  * Converter rule which converts text to bold white
  */
-class BoldWhiteCompositeConverterExt<E> : BoldWhiteCompositeConverter<E>() {
-    override fun transform(event: E, `in`: String) =
+public class BoldWhiteCompositeConverterExt<E> : BoldWhiteCompositeConverter<E>() {
+    override fun transform(event: E, `in`: String): String =
         Codes.FG_BOLD_START + Codes.DIMMED_WHITE + ANSI.ESC_END + `in` + Codes.SET_DEFAULT_COLOR
 }

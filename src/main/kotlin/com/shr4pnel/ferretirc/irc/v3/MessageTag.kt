@@ -2,15 +2,15 @@ package com.shr4pnel.ferretirc.irc.v3
 
 import kotlin.time.Instant
 
-sealed class MessageTag {
+public sealed class MessageTag {
     private data class MessageTagBase(val key: String, val value: Any?, val clientOnly: Boolean)
-    data class Time(val time: Instant) : MessageTag()
-    data class CustomTag(val key: String, val value: Any?, val clientOnly: Boolean) : MessageTag()
+    private data class Time(val time: Instant) : MessageTag()
+    private data class CustomTag(val key: String, val value: Any?, val clientOnly: Boolean) : MessageTag()
 
-    companion object {
+    public companion object {
         private val messageTagPattern = Regex("^@?(\\+?)([A-Za-z0-9-./]+)=?([^; \n\r]*)") // im cracked as hell
 
-        fun parseMessageTag(tag: String?): Set<MessageTag> {
+        public fun parseMessageTag(tag: String?): Set<MessageTag> {
             // IRCv3: tags may not be over 8192 bits in length
             if (tag == null || tag.length > 512) {
                 return emptySet()

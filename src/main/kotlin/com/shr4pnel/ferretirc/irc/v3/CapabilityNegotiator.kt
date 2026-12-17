@@ -6,9 +6,9 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 /**
  * Singleton for extracting capabilities from CAP LS messages
  */
-object CapabilityNegotiator {
+public object CapabilityNegotiator {
     private val logger = KotlinLogging.logger {}
-    val supportedCapabilityMap = mapOf(
+    private val supportedCapabilityMap = mapOf(
         "multi-prefix" to Capability.MultiPrefix,
         "server-time" to Capability.ServerTime,
         "account-tag" to Capability.AccountTag,
@@ -20,7 +20,7 @@ object CapabilityNegotiator {
      * @return A set of capabilities that FerretIRC supports
      * @see com.shr4pnel.ferretirc.irc.Server.listen
      */
-    fun getSupportedCapabilities(msg: ServerMessage.Cap.LS): Set<Capability> {
+    public fun getSupportedCapabilities(msg: ServerMessage.Cap.LS): Set<Capability> {
         val supportedCapabilities = mutableSetOf<Capability>()
         for (capability in msg.capabilities) {
             val currentCapability = supportedCapabilityMap[capability]
@@ -32,7 +32,7 @@ object CapabilityNegotiator {
         return supportedCapabilities.toSet()
     }
 
-    fun getNewCapabilities(msg: ServerMessage.Cap.NEW): Set<Capability> {
+    public fun getNewCapabilities(msg: ServerMessage.Cap.NEW): Set<Capability> {
         val supportedCapabilities = mutableSetOf<Capability>()
         for (capability in msg.capabilities) {
             val currentCapability = supportedCapabilityMap[capability]

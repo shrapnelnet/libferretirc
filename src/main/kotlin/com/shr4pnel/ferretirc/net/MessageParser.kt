@@ -10,7 +10,7 @@ import io.github.oshai.kotlinlogging.slf4j.logger
 import kotlinx.coroutines.channels.Channel
 import org.slf4j.helpers.NOPLogger
 
-class MessageParser(val incoming: Channel<String>, val enableLogging: Boolean = false) {
+internal class MessageParser(val incoming: Channel<String>, val enableLogging: Boolean = false) {
     val incomingParsedMessages = Channel<ServerMessage>()
     private val logger = if (enableLogging) KotlinLogging.logger {} else KotlinLogging.logger(NOPLogger.NOP_LOGGER)
 
@@ -410,11 +410,11 @@ class MessageParser(val incoming: Channel<String>, val enableLogging: Boolean = 
                 continue
             } else {
                 if (parsed is Numeric.Error) {
-                    logger.warn { "[S->C]: Got error ${"%03d".format(parsed.number)} $parsed from ${parsed.prefix.orEmpty()}" }
+                    logger.warn { "[S->C]: Got error ${"%03d".format(parsed.number)} $parsed ${if (!parsed.prefix.isNullOrEmpty()) "from ${parsed.prefix}" else ""}" }
                 } else if (parsed is Numeric) {
-                    logger.debug { "[S->C]: Got ${"%03d".format(parsed.number)} $parsed from ${parsed.prefix.orEmpty()}" }
+                    logger.debug { "[S->C]: Got ${"%03d".format(parsed.number)} $parsed ${if (!parsed.prefix.isNullOrEmpty()) "from ${parsed.prefix}" else ""}" }
                 } else {
-                    logger.debug { "[S->C]: Got $parsed from ${parsed.prefix.orEmpty()}" }
+                    logger.debug { "[S->C]: Got $parsed ${if (!parsed.prefix.isNullOrEmpty()) "from ${parsed.prefix}" else ""}" }
                 }
             }
             incomingParsedMessages.send(parsed)

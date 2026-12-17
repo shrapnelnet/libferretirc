@@ -4,7 +4,6 @@ import com.shr4pnel.ferretirc.irc.ClientMessageResponseException
 import com.shr4pnel.ferretirc.irc.ClientMessageTimeoutException
 import com.shr4pnel.ferretirc.irc.IRCChannel
 import com.shr4pnel.ferretirc.irc.Server
-import com.shr4pnel.ferretirc.irc.User
 import com.shr4pnel.ferretirc.net.Connection
 import com.shr4pnel.ferretirc.net.messages.ClientMessage
 import com.shr4pnel.ferretirc.net.messages.ServerMessage
@@ -13,18 +12,17 @@ import io.github.oshai.kotlinlogging.slf4j.logger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.toSet
 import org.slf4j.helpers.NOPLogger
 import javax.net.ssl.X509TrustManager
 
-class IrcClient private constructor(
-    val server: Server,
-    val scope: CoroutineScope,
+public class IrcClient private constructor(
+    public val server: Server,
+    private val scope: CoroutineScope,
     enableLogging: Boolean
 ) {
-    companion object Factory {
+    public companion object Factory {
         /**
          * Create an IRC client and connect over plaintext
          * @param hostname Server hostname e.g. example.com
@@ -32,7 +30,7 @@ class IrcClient private constructor(
          * @param enableLogging should logs be created?
          * @return A connected and JOINed insecure IRC client
          */
-        suspend fun connect(
+        public suspend fun connect(
             hostname: String,
             port: Int,
             enableLogging: Boolean = false,
@@ -51,7 +49,7 @@ class IrcClient private constructor(
          * @param trustManager An optional trust manager used to inject trusted certificates used for tests
          * @return A connected and JOINed secure IRC client
          */
-        suspend fun secureConnect(
+        public suspend fun secureConnect(
             hostname: String,
             port: Int,
             enableLogging: Boolean = false,
@@ -66,32 +64,29 @@ class IrcClient private constructor(
     }
 
     private val logger = if (enableLogging) KotlinLogging.logger {} else KotlinLogging.logger(NOPLogger.NOP_LOGGER)
-    val user = User()
 
     /**
      * Send a message to the IRC server message writer
      * @param message The client message to send to the server
      */
-    suspend fun queueMessage(message: ClientMessage) = server.outgoingMessages.send(message)
-    suspend fun join(channel: String) = queueMessage(ClientMessage.Join(channel))
-    suspend fun quit(reason: String) = queueMessage(ClientMessage.Quit(reason))
-    suspend fun part(channels: List<String>, reason: String = "") = queueMessage(ClientMessage.Part(channels, reason))
-    suspend fun part(channel: String, reason: String = "") = queueMessage(ClientMessage.Part(listOf(channel), reason))
-    suspend fun topic(channel: String) = queueMessage(ClientMessage.Topic(channel))
-    suspend fun topic(channel: IRCChannel) = topic(channel.chanName)
-    suspend fun lusers() = queueMessage(ClientMessage.LUsers)
-    suspend fun version() = queueMessage(ClientMessage.Version)
-    suspend fun fetchChannels() = server.fetchChannels()
-    suspend fun time(server: String?) = queueMessage(ClientMessage.Time(server))
-    suspend fun help(topic: String?) = queueMessage(ClientMessage.Help(topic))
-    suspend fun info() = queueMessage(ClientMessage.Info)
-
-
+    public suspend fun queueMessage(message: ClientMessage): Unit = server.outgoingMessages.send(message)
+    public suspend fun join(channel: String): Unit = queueMessage(ClientMessage.Join(channel))
+    public suspend fun quit(reason: String): Unit = queueMessage(ClientMessage.Quit(reason))
+    public suspend fun part(channels: List<String>, reason: String = ""): Unit = queueMessage(ClientMessage.Part(channels, reason))
+    public suspend fun part(channel: String, reason: String = ""): Unit = queueMessage(ClientMessage.Part(listOf(channel), reason))
+    public suspend fun topic(channel: String): Unit = queueMessage(ClientMessage.Topic(channel))
+    public suspend fun topic(channel: IRCChannel): Unit = topic(channel.chanName)
+    public suspend fun lusers(): Unit = queueMessage(ClientMessage.LUsers)
+    public suspend fun version(): Unit = queueMessage(ClientMessage.Version)
+    public suspend fun fetchChannels(): List<IRCChannel> = server.fetchChannels()
+    public suspend fun time(server: String?): Unit = queueMessage(ClientMessage.Time(server))
+    public suspend fun help(topic: String?): Unit = queueMessage(ClientMessage.Help(topic))
+    public suspend fun info(): Unit = queueMessage(ClientMessage.Info)
 
     /**
      * Close the coroutine scope controlling listeners, readers, writers etc
      */
-    fun close() {
+    public fun close() {
         scope.cancel()
     }
 
@@ -100,7 +95,7 @@ class IrcClient private constructor(
      * @throws ClientMessageResponseException If a related ERR is received instead of the expected response
      * @throws ClientMessageTimeoutException If no message of type T or a related error appears in the flow past the specified timeoutmillis
      */
-    suspend inline fun <reified T : ServerMessage> queueMessageAndWaitForNext(
+    public suspend inline fun <reified T : ServerMessage> queueMessageAndWaitForNext(
         message: ClientMessage,
         timeoutMillis: Long = 5000,
     ): T = server.waitForNextOrError(T::class, message, timeoutMillis).getOrThrow()
@@ -113,7 +108,7 @@ class IrcClient private constructor(
      * @param action A function to execute after message buffer flow collection has begun
      * @throws ClientMessageTimeoutException If T didn't appear in the flow during the specified timeout
      */
-    suspend inline fun <reified T : ServerMessage> waitForNextMessageAfterAction(
+    public suspend inline fun <reified T : ServerMessage> waitForNextMessageAfterAction(
         noinline predicate: (T) -> Boolean = { true },
         timeoutMillis: Long = 5000,
         noinline action: suspend () -> Unit,
@@ -123,12 +118,13 @@ class IrcClient private constructor(
 
     /**
      * Register to an IRC server, blocking until RPL WELCOME is received
-     * @throws TimeoutCancellationException on failing to register
+     * @throws ClientMessageTimeoutException if messages to the server time-out
      */
-    suspend fun register(
+    public suspend fun register(
         nick: String,
         realName: String? = null,
         password: String? = null,
+        capTimeoutMillis: Long = 15000
     ) {
         val nick2 = "${nick}_"
         val nick3 = "${nick}__"
@@ -140,7 +136,7 @@ class IrcClient private constructor(
             // Slow servers can take a long time to respond with their capabilities and need more lenient timeouts.
             queueMessageAndWaitForNext<ServerMessage.Cap.LS>(
                 ClientMessage.Cap.LS(),
-                timeoutMillis = 15000,
+                timeoutMillis = capTimeoutMillis,
             )
             queueMessage(ClientMessage.Nick(nick))
         } catch (_: ClientMessageTimeoutException) {
@@ -150,7 +146,7 @@ class IrcClient private constructor(
                 queueMessageAndWaitForNext<ServerMessage.Numeric.RPL_WELCOME>(
                     ClientMessage.User(nick, realName),
                 )
-            else
+            else // todo - test coverage for the uncaught errors here
                 queueMessageAndWaitForNext<ServerMessage.Numeric.RPL_WELCOME>(
                     ClientMessage.User(nick, nick),
                 )

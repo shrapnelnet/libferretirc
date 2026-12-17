@@ -8,30 +8,33 @@ import kotlin.reflect.KClass
 /**
  * Sealed class hierarchy representing messages the client can send to the server
  */
-sealed class ClientMessage(val strName: String) {
-    fun toWire() = "${toWireIntermediate()}\r\n".encodeToByteArray()
+public sealed class ClientMessage(public val strName: String) {
+    public fun toWire(): ByteArray = "${toWireIntermediate()}\r\n".encodeToByteArray()
 
     // Parameters following the command string (subcommand)
-    protected open val params = emptyList<String>()
+    protected open val params: kotlin.collections.List<String> = emptyList()
 
     // Parameters following the end of the subcommand (trailing parameters)
     protected open val trailing: String? = null
 
     // Possible errors to expect when dispatching a message
-    abstract val errorBundle: Set<KClass<out Error>>
+    public abstract val errorBundle: Set<KClass<out Error>>
 
-    open val priority = false
+    public open val priority: Boolean = false
 
-    fun toWireIntermediate(): String = buildString {
+    /**
+     * Return the string representation of the IRC client message, before CRLF and ByteArray transformation
+     */
+    public fun toWireIntermediate(): String = buildString {
         append(strName)
         params.forEach { append(" $it") }
         if (!trailing.isNullOrEmpty())
             append(" :$trailing")
     }
 
-    override fun toString() = "$strName[params=$params trailing=:$trailing]"
+    override fun toString(): String = "$strName[params=$params trailing=:$trailing]"
 
-    class Ping(val token: String? = null) : ClientMessage("PING") {
+    public class Ping(public val token: String? = null) : ClientMessage("PING") {
         init {
             require(token?.isNotEmpty() ?: true) {
                 "Token to PING should be null or a non-empty string"
@@ -45,21 +48,21 @@ sealed class ClientMessage(val strName: String) {
             get() = setOf(ERR_NEEDMOREPARAMS::class, ERR_NOORIGIN::class)
     }
 
-    sealed class Cap : ClientMessage("CAP") {
+    public sealed class Cap : ClientMessage("CAP") {
         override val errorBundle: Set<KClass<out Error>>
             get() = setOf(ERR_INVALIDCAPCMD::class)
 
-        class LS(val version: Int = 302) : Cap() {
+        public class LS(public val version: Int = 302) : Cap() {
             override val params: kotlin.collections.List<String>
                 get() = listOf("LS", version.toString())
         }
 
-        class LIST : Cap() {
+        public class LIST : Cap() {
             override val params: kotlin.collections.List<String>
                 get() = TODO("IMPLEMENT CAP LIST")
         }
 
-        class REQ(val capabilities: String) : Cap() {
+        public class REQ(public val capabilities: String) : Cap() {
             override val params: kotlin.collections.List<String>
                 get() = listOf("REQ")
 
@@ -67,7 +70,7 @@ sealed class ClientMessage(val strName: String) {
                 get() = capabilities
         }
 
-        class END : Cap() {
+        public class END : Cap() {
             override val params: kotlin.collections.List<String>
                 get() = listOf("END")
 
@@ -76,7 +79,7 @@ sealed class ClientMessage(val strName: String) {
         }
     }
 
-    class Nick(val nickname: String) : ClientMessage("NICK") {
+    public class Nick(public val nickname: String) : ClientMessage("NICK") {
         init {
             require(nickname.length < 10) { "\"$nickname\" exceeds IRCs maximum nickname length of 9" }
             require(!nickname.startsWith(":") && !nickname.startsWith("#")) {
@@ -97,7 +100,7 @@ sealed class ClientMessage(val strName: String) {
             )
     }
 
-    class User(val username: String, val realName: String) : ClientMessage("USER") {
+    public class User(public val username: String, public val realName: String) : ClientMessage("USER") {
         // TODO GET USERNAME INITIALISATION CHECK PARAMETERS FROM USERLEN RPL_ISUPPORT
         init {
             require(username.isNotEmpty()) { "Username may not be blank" }
@@ -113,7 +116,7 @@ sealed class ClientMessage(val strName: String) {
             get() = setOf(ERR_NEEDMOREPARAMS::class, ERR_ALREADYREGISTERED::class)
     }
 
-    class Pass(val password: String) : ClientMessage("PASS") {
+    public class Pass(public val password: String) : ClientMessage("PASS") {
         override val params: kotlin.collections.List<String>
             get() = listOf(password)
 
@@ -121,7 +124,7 @@ sealed class ClientMessage(val strName: String) {
             get() = setOf(ERR_NEEDMOREPARAMS::class, ERR_ALREADYREGISTERED::class, ERR_PASSWDMISMATCH::class)
     }
 
-    class Oper(val name: String, val password: String) : ClientMessage("OPER") {
+    public class Oper(public val name: String, public val password: String) : ClientMessage("OPER") {
         override val params: kotlin.collections.List<String>
             get() = listOf(name, password)
 
@@ -129,7 +132,7 @@ sealed class ClientMessage(val strName: String) {
             get() = setOf(ERR_NEEDMOREPARAMS::class, ERR_PASSWDMISMATCH::class, ERR_NOOPERHOST::class)
     }
 
-    class Join(val channel: String) : ClientMessage("JOIN") {
+    public class Join(public val channel: String) : ClientMessage("JOIN") {
         override val params: kotlin.collections.List<String>
             get() = listOf(channel)
 
@@ -147,8 +150,8 @@ sealed class ClientMessage(val strName: String) {
     }
 
     // TODO RPL_ISUPPORT REQUIREMENTS IN FUN EG LINELEN STATUSMSG - ALSO ADD FUCKING STUPID STATUSMSG & SUPPORT FOR MASKS. FUCK ME
-    class PrivMsg(val target: String, val message: String) : ClientMessage("PRIVMSG") {
-        constructor(target: IRCChannel, message: String) : this(target.chanName, message)
+    public class PrivMsg(public val target: String, public val message: String) : ClientMessage("PRIVMSG") {
+        public constructor(target: IRCChannel, message: String) : this(target.chanName, message)
 
         override val params: kotlin.collections.List<String>
             get() = listOf(target)
@@ -167,7 +170,7 @@ sealed class ClientMessage(val strName: String) {
             )
     }
 
-    class Pong(val token: String) : ClientMessage("PONG") {
+    public class Pong(public val token: String) : ClientMessage("PONG") {
         override val trailing: String
             get() = token
 
@@ -178,7 +181,7 @@ sealed class ClientMessage(val strName: String) {
             get() = true
     }
 
-    class Quit(val reason: String) : ClientMessage("QUIT") {
+    public class Quit(public val reason: String) : ClientMessage("QUIT") {
         override val trailing: String
             get() = reason
 
@@ -186,11 +189,9 @@ sealed class ClientMessage(val strName: String) {
             get() = emptySet()
     }
 
-    class Part(channels: kotlin.collections.List<String>, val reason: String) : ClientMessage("PART") {
-        val strChannels = listOf(channels.joinToString(","))
-
+    public class Part(public val channels: kotlin.collections.List<String>, public val reason: String) : ClientMessage("PART") {
         override val params: kotlin.collections.List<String>
-            get() = strChannels
+            get() = listOf(channels.joinToString(","))
 
         override val trailing: String
             get() = reason
@@ -199,7 +200,7 @@ sealed class ClientMessage(val strName: String) {
             get() = setOf(ERR_NEEDMOREPARAMS::class, ERR_NOSUCHCHANNEL::class, ERR_NOTONCHANNEL::class)
     }
 
-    class Stats(val query: Char = ' ') : ClientMessage("STATS") {
+    public class Stats(public val query: Char = ' ') : ClientMessage("STATS") {
         override val params: kotlin.collections.List<String>
             get() = listOf(query.toString())
 
@@ -207,7 +208,7 @@ sealed class ClientMessage(val strName: String) {
             get() = setOf(ERR_NOSUCHSERVER::class, ERR_NEEDMOREPARAMS::class, ERR_NOPRIVILEGES::class, ERR_NOPRIVS::class)
     }
 
-    class Topic(val channel: String, val topic: String? = null) : ClientMessage("TOPIC") {
+    public class Topic(public val channel: String, public val topic: String? = null) : ClientMessage("TOPIC") {
         override val params: kotlin.collections.List<String>
             get() = listOf(channel)
 
@@ -223,7 +224,7 @@ sealed class ClientMessage(val strName: String) {
             )
     }
 
-    class Time(val server: String?) : ClientMessage("TIME") {
+    public class Time(public val server: String?) : ClientMessage("TIME") {
         override val params: kotlin.collections.List<String>
             get() = if (server.isNullOrEmpty()) super.params else listOf(server)
 
@@ -231,7 +232,7 @@ sealed class ClientMessage(val strName: String) {
             get() = setOf(ERR_NOSUCHSERVER::class)
     }
 
-    class Help(val topic: String?) : ClientMessage("HELP") {
+    public class Help(public val topic: String?) : ClientMessage("HELP") {
         override val params: kotlin.collections.List<String>
             get() = if (topic.isNullOrEmpty()) super.params else listOf(topic)
 
@@ -239,27 +240,27 @@ sealed class ClientMessage(val strName: String) {
             get() = setOf(ERR_HELPNOTFOUND::class)
     }
 
-    object LUsers : ClientMessage("LUSERS") {
+    public object LUsers : ClientMessage("LUSERS") {
         override val errorBundle: Set<KClass<out Error>>
             get() = emptySet()
     }
 
-    object Version : ClientMessage("VERSION") {
+    public object Version : ClientMessage("VERSION") {
         override val errorBundle: Set<KClass<out Error>>
             get() = setOf(ERR_NOSUCHSERVER::class)
     }
 
-    object Info : ClientMessage("HELP") {
+    public object Info : ClientMessage("HELP") {
         override val errorBundle: Set<KClass<out Error>>
             get() = emptySet()
     }
 
-    object Die : ClientMessage("DIE") {
+    public object Die : ClientMessage("DIE") {
         override val errorBundle: Set<KClass<out Error>>
             get() = setOf(ERR_NOPRIVILEGES::class)
     }
 
-    object List : ClientMessage("LIST") {
+    public object List : ClientMessage("LIST") {
         override val errorBundle: Set<KClass<out Error>>
             get() = emptySet()
     }

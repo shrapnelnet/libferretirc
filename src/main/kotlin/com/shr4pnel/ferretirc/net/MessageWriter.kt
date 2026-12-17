@@ -15,7 +15,7 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-class MessageWriter(val send: ByteWriteChannel, val scope: CoroutineScope, enableLogging: Boolean = false, val shouldRateLimit: Boolean) {
+internal class MessageWriter(val send: ByteWriteChannel, val scope: CoroutineScope, enableLogging: Boolean = false, val shouldRateLimit: Boolean) {
     private val logger = if (enableLogging) KotlinLogging.logger {} else KotlinLogging.logger(NOPLogger.NOP_LOGGER)
     val outgoingMessages = Channel<ClientMessage>(Channel.BUFFERED)
 

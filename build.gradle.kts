@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "com.shr4pnel"
-version = "0.2.1"
+version = "0.2.2"
 val artifactid = "libferretirc"
 
 val ktorVersion = "3.6.1"
@@ -108,6 +108,7 @@ if (authHeaderValue.isNotEmpty()) {
             }
             scm {
                 url = "https://git.shr4pnel.com/observer/ferretirc-client"
+                // yes, this is the actual format git wants.
                 connection = "scm:git:git://git.shr4pnel.com/observer/ferretirc-client"
                 developerConnection = "scm:git:ssh://tyler@git.shr4pnel.com/observer/ferretirc-client.git"
             }

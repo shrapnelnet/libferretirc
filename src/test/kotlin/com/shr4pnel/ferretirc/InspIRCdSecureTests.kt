@@ -21,6 +21,12 @@ import java.io.File
 import java.nio.file.Files
 import kotlin.test.assertEquals
 
+/**
+ * InspIRCd integration tests using GNUTLS
+ * This class creates a container running an instance of inspircd, and connects to it over TLS.
+ * The certificate is passed to the server and connection as a trust manager
+ * @author shr4pnel &lt;<a href=\"https://git.shr4pnel.com\">git.shr4pnel.com</a>&gt;
+ */
 @Testcontainers
 class InspIRCdSecureTests {
     companion object {
